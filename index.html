@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApexVault Capital — Institutional Global Markets & Trading</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0B0E11',
+            panel: '#12161C',
+            card: '#181D25',
+            borderdark: '#252B36',
+            emerald: { DEFAULT: '#10B981', dark: '#059669' },
+            gold: { DEFAULT: '#F0B90B', dark: '#D4A000' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: #0B0E11;
+      color: #EAECEF;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .dropdown:hover .dropdown-menu { display: block; }
+    .flash-up { animation: flashGreen 0.8s ease; }
+    .flash-down { animation: flashRed 0.8s ease; }
+    @keyframes flashGreen { 0% { background: rgba(16,185,129,0.28); } 100% { background: transparent; } }
+    @keyframes flashRed { 0% { background: rgba(239,68,68,0.28); } 100% { background: transparent; } }
+    .glass-card {
+      background: linear-gradient(145deg, #141921 0%, #0F1318 100%);
+      border: 1px solid #232A35;
+    }
+    .ticker-wrap { overflow: hidden; white-space: nowrap; }
+    .ticker-move { display: inline-block; animation: marquee 32s linear infinite; }
+    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0E11; }
+    ::-webkit-scrollbar-thumb { background: #2B3139; border-radius: 3px; }
+  </style>
+</head>
+<body class="bg-obsidian text-[#EAECEF] min-h-screen flex flex-col">
+
+  <!-- GLOBAL ANNOUNCEMENT BANNER -->
+  <div id="global-banner" class="hidden bg-emerald/15 border-b border-emerald/40 text-emerald-300 text-xs py-2 px-4 text-center font-medium"></div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-50 bg-[#0B0E11]/95 backdrop-blur border-b border-borderdark">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <button onclick="showView('home')" class="flex items-center gap-2.5 text-left shrink-0">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald to-teal-700 flex items-center justify-center font-black text-obsidian text-sm shadow-lg shadow-emerald/20">AV</div>
+        <div>
+          <div class="font-bold text-white tracking-tight text-base leading-none">ApexVault <span class="text-emerald">Capital</span></div>
+          <div class="text-[10px] text-gray-400 tracking-widest uppercase mt-0.5">Institutional Markets</div>
+        </div>
+      </button>
+
+      <!-- Desktop Menu -->
+      <nav class="hidden lg:flex items-center gap-1 text-sm font-medium text-gray-300">
+        <!-- Trading Dropdown -->
+        <div class="relative dropdown">
+          <button class="px-3 py-2 rounded-md hover:text-white flex items-center gap-1">Trading <span class="text-[10px]">▾</span></button>
+          <div class="dropdown-menu hidden absolute left-0 top-full w-52 bg-panel border border-borderdark rounded-xl shadow-2xl p-2">
+            <button onclick="showView('markets', 'crypto')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-card hover:text-emerald">Cryptocurrencies</button>
+            <button onclick="showView('markets', 'forex')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-card hover:text-emerald">Forex</button>
+            <button onclick="showView('markets', 'shares')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-card hover:text-emerald">Shares</button>
+            <button onclick="showView('markets', 'indices')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-card hover:text-emerald">Indices</button>
+            <button onclick="showView('markets', 'etfs')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-card hover:text-emerald">ETFs & Energies</button>
+          </div>
+        </div>
+        <!-- System Dropdown -->
+        <div class="relative dropdown">
+          <button class="px-3 py-2 rounded-md hover:text-white flex items-center gap-1">System <span class="text-[10px]">▾</span></button>
+          <div class="dropdown-menu hidden absolute left-0 top-full w-52 bg-panel border border-borderdark rounded-xl shadow-2xl p-2">
+            <button onclick="showView('terminal')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-card hover:text-emerald">Trade Terminal</button>
+            <button onclick="showView('copy')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-card hover:text-emerald">Copy Trading</button>
+            <button onclick="showView('strategies')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-card hover:text-emerald">Automated Trading</button>
+          </div>
+        </div>
+        <!-- Company Dropdown -->
+        <div class="relative dropdown">
+          <button class="px-3 py-2 rounded-md hover:text-white flex items-center gap-1">Company <span class="text-[10px]">▾</span></button>
+          <div class="dropdown-menu hidden absolute left-0 top-full w-52 bg-panel border border-borderdark rounded-xl shadow-2xl p-2">
+            <button onclick="showView('about')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-card hover:text-emerald">About Us</button>
+            <button onclick="showView('about')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-card hover:text-emerald">Why Us</button>
+            <button onclick="showView('faq')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-card hover:text-emerald">FAQ</button>
+            <button onclick="showView('legal')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-card hover:text-emerald">Legal & Regulation</button>
+          </div>
+        </div>
+        <button onclick="showView('education')" class="px-3 py-2 rounded-md hover:text-white">Education</button>
+        <button onclick="showView('contact')" class="px-3 py-2 rounded-md hover:text-white">Contact</button>
+        <button id="nav-dashboard" onclick="showView('dashboard')" class="hidden px-3 py-2 rounded-md text-emerald hover:bg-emerald/10">Dashboard</button>
+        <button id="nav-admin" onclick="showView('admin')" class="hidden px-3 py-2 rounded-md text-gold font-semibold hover:bg-gold/10">Admin Desk</button>
+      </nav>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2">
+        <div id="auth-buttons" class="flex items-center gap-2">
+          <button onclick="showView('auth', 'signin')" class="px-3.5 py-1.5 text-sm font-medium text-gray-200 hover:text-white">Log in</button>
+          <button onclick="showView('auth', 'register')" class="px-4 py-1.5 text-sm font-semibold rounded-lg bg-emerald text-obsidian hover:bg-emerald-dark transition">Sign up</button>
+        </div>
+        <div id="user-pill" class="hidden items-center gap-2">
+          <span id="user-email-badge" class="hidden sm:inline text-xs text-gray-300 bg-card border border-borderdark px-2.5 py-1 rounded-md"></span>
+          <button onclick="logout()" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-borderdark hover:border-red-500/60 hover:text-red-400">Sign out</button>
+        </div>
+        <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="lg:hidden p-2 rounded-lg border border-borderdark text-gray-300">☰</button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-panel border-t border-borderdark px-4 py-3 space-y-1 text-sm">
+      <button onclick="showView('home');toggleMobile()" class="block w-full text-left py-2">Home</button>
+      <button onclick="showView('markets', 'crypto');toggleMobile()" class="block w-full text-left py-2">Cryptocurrencies & Markets</button>
+      <button onclick="showView('terminal');toggleMobile()" class="block w-full text-left py-2">Trade Terminal</button>
+      <button onclick="showView('copy');toggleMobile()" class="block w-full text-left py-2">Copy Trading</button>
+      <button onclick="showView('strategies');toggleMobile()" class="block w-full text-left py-2">Automated Strategies</button>
+      <button onclick="showView('education');toggleMobile()" class="block w-full text-left py-2">Education</button>
+      <button onclick="showView('faq');toggleMobile()" class="block w-full text-left py-2">FAQ & Legal</button>
+      <button onclick="showView('contact');toggleMobile()" class="block w-full text-left py-2">Contact</button>
+      <button id="m-nav-dashboard" onclick="showView('dashboard');toggleMobile()" class="hidden block w-full text-left py-2 text-emerald">Client Dashboard</button>
+      <button id="m-nav-admin" onclick="showView('admin');toggleMobile()" class="hidden block w-full text-left py-2 text-gold font-semibold">Admin Desk</button>
+    </div>
+  </header>
+
+  <!-- LIVE TICKER STRIP -->
+  <div class="bg-[#0F1318] border-b border-borderdark text-xs py-2 ticker-wrap">
+    <div id="ticker-strip" class="ticker-move px-4 text-gray-300"></div>
+  </div>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1">
+
+    <!-- ==================== VIEW: HOME (ALL 19 SECTIONS) ==================== -->
+    <section id="view-home" class="space-y-20 pb-20">
+
+      <!-- 1. HERO -->
+      <div class="relative overflow-hidden border-b border-borderdark bg-[radial-gradient(ellipse_at_top,#10B98118,transparent_60%)]">
+        <div class="max-w-7xl mx-auto px-4 py-16 lg:py-24 grid lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-7 space-y-6">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald/10 border border-emerald/30 text-emerald">
+              <span class="w-2 h-2 rounded-full bg-emerald animate-pulse"></span> Innovative Trading Platform
+            </span>
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
+              Trade Global Markets <span class="text-emerald">With Confidence</span>
+            </h1>
+            <p class="text-gray-400 text-base sm:text-lg max-w-2xl leading-relaxed">
+              Access institutional-grade liquidity across forex, cryptocurrencies, commodities, shares, and global indices with ultra-tight spreads, deep order books, and sub-millisecond execution.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="showView('auth', 'register')" class="px-6 py-3 rounded-xl bg-emerald text-obsidian font-bold hover:bg-emerald-dark transition shadow-lg shadow-emerald/20">Create Account</button>
+              <button onclick="showView('auth', 'signin')" class="px-6 py-3 rounded-xl bg-card border border-borderdark text-white font-semibold hover:border-emerald/50 transition">Login</button>
+            </div>
+            <div class="grid grid-cols-3 gap-4 pt-6 border-t border-borderdark max-w-lg text-sm">
+              <div><div class="text-xl font-bold text-white">1.24M+</div><div class="text-xs text-gray-400">Verified Accounts</div></div>
+              <div><div class="text-xl font-bold text-emerald">0.0 pips</div><div class="text-xs text-gray-400">Raw Spreads From</div></div>
+              <div><div class="text-xl font-bold text-gold">&lt;12 ms</div><div class="text-xs text-gray-400">Avg. Execution</div></div>
+            </div>
+          </div>
+
+          <!-- 2. LIVE BTC/USD CARD -->
+          <div class="lg:col-span-5">
+            <div id="btc-live-card" class="glass-card rounded-2xl p-6 shadow-2xl space-y-5">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-full bg-gold/20 text-gold font-black flex items-center justify-center">₿</div>
+                  <div>
+                    <div class="font-bold text-white">BTC / USD</div>
+                    <div class="text-xs text-gray-400">Bitcoin • Spot Index</div>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald/15 text-emerald border border-emerald/30">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald animate-ping"></span> LIVE
+                  </span>
+                  <div id="live-clock" class="text-[11px] text-gray-400 font-mono mt-1">--:--:--</div>
+                </div>
+              </div>
+
+              <div>
+                <div id="btc-price-display" class="text-4xl font-extrabold font-mono text-white">$97,420.50</div>
+                <div class="flex items-center gap-4 mt-1.5 text-sm">
+                  <span id="btc-change-display" class="text-emerald font-semibold">+2.48% (24h)</span>
+                  <span class="text-gray-400">Vol: <span id="btc-vol-display" class="text-gray-200 font-mono">$42.8B</span></span>
+                </div>
+              </div>
+
+              <div class="flex gap-2 text-xs">
+                <button onclick="setBtcTab(this)" class="btc-tab px-3 py-1 rounded-md bg-emerald text-obsidian font-semibold">1D</button>
+                <button onclick="setBtcTab(this)" class="btc-tab px-3 py-1 rounded-md bg-card text-gray-300">1W</button>
+                <button onclick="setBtcTab(this)" class="btc-tab px-3 py-1 rounded-md bg-card text-gray-300">1M</button>
+                <button onclick="setBtcTab(this)" class="btc-tab px-3 py-1 rounded-md bg-card text-gray-300">1Y</button>
+              </div>
+
+              <canvas id="hero-btc-chart" width="420" height="120" class="w-full h-28 rounded-lg bg-[#0B0E11]/60 border border-borderdark/60"></canvas>
+
+              <button onclick="showView('terminal')" class="w-full py-2.5 rounded-xl bg-emerald/15 border border-emerald/40 text-emerald font-semibold hover:bg-emerald hover:text-obsidian transition text-sm">
+                Trade BTC/USD in Terminal →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. WHY TRADE WITH US -->
+      <div class="max-w-7xl mx-auto px-4 space-y-8">
+        <div class="text-center max-w-2xl mx-auto">
+          <h2 class="text-3xl font-bold text-white">Why Trade With Us</h2>
+          <p class="text-gray-400 mt-2 text-sm">Built for active traders, algorithmic desks, and long-term portfolio allocators.</p>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="glass-card rounded-2xl p-6 space-y-2"><div class="text-emerald text-2xl">⚡</div><h3 class="font-bold text-white">Trading Tools</h3><p class="text-xs text-gray-400 leading-relaxed">Institutional charts, order-flow depth, automated signals, and risk calculators built into one terminal.</p></div>
+          <div class="glass-card rounded-2xl p-6 space-y-2"><div class="text-gold text-2xl">🌍</div><h3 class="font-bold text-white">Trading Products</h3><p class="text-xs text-gray-400 leading-relaxed">Over 1,000 instruments spanning Crypto, Forex, Shares, Indices, ETFs, and global Energies.</p></div>
+          <div class="glass-card rounded-2xl p-6 space-y-2"><div class="text-emerald text-2xl">💻</div><h3 class="font-bold text-white">Trading Platforms</h3><p class="text-xs text-gray-400 leading-relaxed">Ultra-responsive Web Terminal, Windows, iOS, and Android apps synced in real time.</p></div>
+          <div class="glass-card rounded-2xl p-6 space-y-2"><div class="text-gold text-2xl">🔐</div><h3 class="font-bold text-white">Funding Methods</h3><p class="text-xs text-gray-400 leading-relaxed">Instant USDT, USDC, BTC, ETH deposits, global bank wires, and segregated custody wallets.</p></div>
+        </div>
+      </div>
+
+      <!-- 4. MARKET ANALYSIS & INSIGHTS -->
+      <div class="max-w-7xl mx-auto px-4 grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 glass-card rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xl font-bold text-white">Live Market Overview</h2>
+            <span class="text-xs text-emerald font-mono">REAL-TIME FEED</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="text-xs text-gray-400 border-b border-borderdark">
+                <tr><th class="py-2">Instrument</th><th class="py-2">Price</th><th class="py-2">24h %</th><th class="py-2">Spread</th><th class="py-2 text-right">Action</th></tr>
+              </thead>
+              <tbody id="home-overview-tbody" class="divide-y divide-borderdark/60"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="lg:col-span-5 glass-card rounded-2xl p-6 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <span class="text-xs font-semibold text-gold uppercase tracking-wider">Expert Market Analysis</span>
+            <h3 class="text-2xl font-bold text-white">Institutional Macro Desk</h3>
+            <p class="text-sm text-gray-400 leading-relaxed">Daily liquidity briefs covering Fed rate expectations, Bitcoin ETF inflows, G10 forex volatility, and crude oil supply imbalances.</p>
+            <ul class="space-y-2 text-xs text-gray-300">
+              <li class="flex justify-between py-2 border-b border-borderdark/60"><span>BTC Institutional Flow Bias</span><span class="text-emerald font-semibold">Bullish</span></li>
+              <li class="flex justify-between py-2 border-b border-borderdark/60"><span>EUR/USD London Session Range</span><span class="text-gold font-semibold">1.0810 – 1.0925</span></li>
+              <li class="flex justify-between py-2"><span>XAU/USD Safe-Haven Demand</span><span class="text-emerald font-semibold">Strong Support</span></li>
+            </ul>
+          </div>
+          <button onclick="showView('education')" class="w-full py-2.5 rounded-xl bg-card border border-borderdark text-sm font-semibold hover:border-emerald">Read Research Briefs →</button>
+        </div>
+      </div>
+
+      <!-- 5. DIVERSE TRADING PRODUCTS -->
+      <div class="max-w-7xl mx-auto px-4 space-y-6">
+        <h2 class="text-3xl font-bold text-white text-center">Diverse Trading Products</h2>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="glass-card rounded-2xl p-6 space-y-3"><h3 class="text-lg font-bold text-white">Forex</h3><p class="text-xs text-gray-400">60+ major, minor, and exotic currency pairs with deep Tier-1 liquidity.</p><button onclick="showView('markets','forex')" class="text-xs font-semibold text-emerald hover:underline">Explore →</button></div>
+          <div class="glass-card rounded-2xl p-6 space-y-3"><h3 class="text-lg font-bold text-white">Shares</h3><p class="text-xs text-gray-400">Trade leading US, European, and tech equities with fractional sizing.</p><button onclick="showView('markets','shares')" class="text-xs font-semibold text-emerald hover:underline">Explore →</button></div>
+          <div class="glass-card rounded-2xl p-6 space-y-3"><h3 class="text-lg font-bold text-white">Energies</h3><p class="text-xs text-gray-400">Spot Brent, WTI Crude Oil, and Natural Gas futures CFDs.</p><button onclick="showView('markets','etfs')" class="text-xs font-semibold text-emerald hover:underline">Explore →</button></div>
+          <div class="glass-card rounded-2xl p-6 space-y-3"><h3 class="text-lg font-bold text-white">Indices</h3><p class="text-xs text-gray-400">Track S&P 500, NASDAQ 100, DAX 40, and FTSE 100 around the clock.</p><button onclick="showView('markets','indices')" class="text-xs font-semibold text-emerald hover:underline">Explore →</button></div>
+        </div>
+      </div>
+
+      <!-- 6. CRYPTOCURRENCY TRADING -->
+      <div class="max-w-7xl mx-auto px-4 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <h2 class="text-3xl font-bold text-white">Cryptocurrency Trading</h2>
+          <button onclick="showView('markets','crypto')" class="text-sm font-semibold text-emerald hover:underline">View all cryptocurrencies →</button>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="glass-card rounded-2xl p-5 space-y-3"><div class="flex justify-between items-center"><span class="font-bold text-white">Bitcoin</span><span class="text-xs text-gold font-mono">BTC</span></div><div id="crypto-card-BTC" class="text-xl font-bold font-mono text-white">$97,420</div><button onclick="showView('auth','signin')" class="w-full py-2 rounded-lg bg-emerald/15 text-emerald text-xs font-semibold hover:bg-emerald hover:text-obsidian transition">Trade now</button></div>
+          <div class="glass-card rounded-2xl p-5 space-y-3"><div class="flex justify-between items-center"><span class="font-bold text-white">Ethereum</span><span class="text-xs text-gold font-mono">ETH</span></div><div id="crypto-card-ETH" class="text-xl font-bold font-mono text-white">$3,412</div><button onclick="showView('auth','signin')" class="w-full py-2 rounded-lg bg-emerald/15 text-emerald text-xs font-semibold hover:bg-emerald hover:text-obsidian transition">Trade now</button></div>
+          <div class="glass-card rounded-2xl p-5 space-y-3"><div class="flex justify-between items-center"><span class="font-bold text-white">Ripple</span><span class="text-xs text-gold font-mono">XRP</span></div><div id="crypto-card-XRP" class="text-xl font-bold font-mono text-white">$2.48</div><button onclick="showView('auth','signin')" class="w-full py-2 rounded-lg bg-emerald/15 text-emerald text-xs font-semibold hover:bg-emerald hover:text-obsidian transition">Trade now</button></div>
+          <div class="glass-card rounded-2xl p-5 space-y-3"><div class="flex justify-between items-center"><span class="font-bold text-white">Cardano</span><span class="text-xs text-gold font-mono">ADA</span></div><div id="crypto-card-ADA" class="text-xl font-bold font-mono text-white">$1.04</div><button onclick="showView('auth','signin')" class="w-full py-2 rounded-lg bg-emerald/15 text-emerald text-xs font-semibold hover:bg-emerald hover:text-obsidian transition">Trade now</button></div>
+        </div>
+      </div>
+
+      <!-- 7. LEARN FROM MARKET EXPERTS -->
+      <div class="max-w-7xl mx-auto px-4">
+        <div class="glass-card rounded-2xl p-8 grid lg:grid-cols-2 gap-8 items-center">
+          <div class="space-y-4">
+            <span class="text-xs font-semibold text-emerald uppercase">Academy & Webinars</span>
+            <h2 class="text-3xl font-bold text-white">Learn From Market Experts</h2>
+            <p class="text-sm text-gray-400 leading-relaxed">Master Bitcoin market cycles, order-block execution, macroeconomic catalysts, and risk management with our structured research library and live weekly webinars.</p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="showView('education')" class="px-5 py-2.5 rounded-xl bg-emerald text-obsidian font-semibold text-sm">Learning Resources</button>
+              <button onclick="showView('education')" class="px-5 py-2.5 rounded-xl bg-card border border-borderdark text-white text-sm">Free Webinars</button>
+            </div>
+          </div>
+          <div class="bg-[#0B0E11] border border-borderdark rounded-xl p-5 space-y-3">
+            <div class="font-bold text-white">About Bitcoin</div>
+            <p class="text-xs text-gray-400 leading-relaxed">Bitcoin is the world's largest decentralized settlement network with a fixed supply cap of 21 million BTC. Institutional liquidity, ETF custody, and 24/7 price discovery make it a cornerstone digital asset for modern portfolios.</p>
+            <div class="grid grid-cols-3 gap-2 pt-2 text-center text-xs">
+              <div class="bg-card rounded-lg p-2"><div class="text-emerald font-bold">21M</div><div class="text-gray-400">Max Supply</div></div>
+              <div class="bg-card rounded-lg p-2"><div class="text-gold font-bold">24/7</div><div class="text-gray-400">Liquidity</div></div>
+              <div class="bg-card rounded-lg p-2"><div class="text-white font-bold">T+0</div><div class="text-gray-400">Settlement</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. TIGHTER SPREADS. FASTER EXECUTION. -->
+      <div class="max-w-7xl mx-auto px-4 space-y-6">
+        <div class="text-center max-w-2xl mx-auto">
+          <h2 class="text-3xl font-bold text-white">Tighter Spreads. Faster Execution.</h2>
+          <p class="text-sm text-gray-400 mt-2">Premium institutional trading conditions across major digital assets.</p>
+        </div>
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-panel text-xs text-gray-400 uppercase">
+                <tr><th class="px-5 py-3">Asset</th><th class="px-5 py-3">Last Price</th><th class="px-5 py-3">24h Change</th><th class="px-5 py-3">Spread</th><th class="px-5 py-3">Volume</th></tr>
+              </thead>
+              <tbody id="home-crypto-table" class="divide-y divide-borderdark/60"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9. COPY PROFESSIONAL TRADERS -->
+      <div class="max-w-7xl mx-auto px-4 space-y-8">
+        <div class="text-center max-w-2xl mx-auto">
+          <h2 class="text-3xl font-bold text-white">Copy Professional Traders</h2>
+          <p class="text-sm text-gray-400 mt-2">Mirror vetted institutional and algorithmic portfolios automatically.</p>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="glass-card rounded-2xl p-6 space-y-2"><h3 class="font-bold text-emerald">01. Copy 400+ Strategies</h3><p class="text-xs text-gray-400">Browse verified track records across crypto, FX, and macro equities.</p></div>
+          <div class="glass-card rounded-2xl p-6 space-y-2"><h3 class="font-bold text-emerald">02. Select Top Performers</h3><p class="text-xs text-gray-400">Filter by Sharpe ratio, max drawdown, win rate, and monthly yield.</p></div>
+          <div class="glass-card rounded-2xl p-6 space-y-2"><h3 class="font-bold text-emerald">03. Stay Protected</h3><p class="text-xs text-gray-400">Built-in equity stop-losses and per-allocation exposure caps.</p></div>
+          <div class="glass-card rounded-2xl p-6 space-y-2"><h3 class="font-bold text-emerald">04. Combine Methods</h3><p class="text-xs text-gray-400">Blend automated copy-trading with your own discretionary trades.</p></div>
+        </div>
+      </div>
+
+      <!-- 10. ABOUT US -->
+      <div class="max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-8 space-y-3">
+          <h3 class="text-2xl font-bold text-white">Personalized Trading</h3>
+          <p class="text-sm text-gray-400 leading-relaxed">Headquartered in Anchorage, Alaska and Toronto, Canada, ApexVault Capital pairs institutional custody infrastructure with tailored account structures for both private and corporate clients.</p>
+        </div>
+        <div class="glass-card rounded-2xl p-8 space-y-3">
+          <h3 class="text-2xl font-bold text-white">Complete Control</h3>
+          <p class="text-sm text-gray-400 leading-relaxed">Real-time transparent reporting, segregated client balances, instant invoice verification, and 24/7 desk support give you total command over every position.</p>
+        </div>
+      </div>
+
+      <!-- 11. INVESTMENT OPPORTUNITIES (7 PLANS) -->
+      <div id="plans-section" class="max-w-7xl mx-auto px-4 space-y-8">
+        <div class="text-center max-w-2xl mx-auto">
+          <h2 class="text-3xl font-bold text-white">Investment Opportunities</h2>
+          <p class="text-sm text-gray-400 mt-2">Choose a transparent account tier designed for your capital size and strategy.</p>
+        </div>
+        <div id="plans-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+        <div class="glass-card rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4 border-gold/30">
+          <div>
+            <h3 class="font-bold text-white text-lg">Need a custom institutional plan?</h3>
+            <p class="text-xs text-gray-400">Tailored liquidity, API access, and dedicated account management for high-net-worth desks.</p>
+          </div>
+          <button onclick="showView('contact')" class="px-5 py-2.5 rounded-xl bg-gold text-obsidian font-bold text-sm hover:bg-gold-dark">Contact Our Team</button>
+        </div>
+      </div>
+
+      <!-- 12. STAY UP TO DATE -->
+      <div class="max-w-5xl mx-auto px-4">
+        <div class="glass-card rounded-2xl p-8 text-center space-y-4">
+          <h2 class="text-2xl font-bold text-white">Stay Up To Date With Our Experts</h2>
+          <p class="text-sm text-gray-400">Receive weekly market briefings and institutional strategy updates.</p>
+          <form onsubmit="event.preventDefault(); alert('Subscribed to ApexVault Market Briefings.'); this.reset();" class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+            <input type="email" required placeholder="Enter your email" class="flex-1 bg-[#0B0E11] border border-borderdark rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald" />
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald text-obsidian font-bold text-sm">Subscribe</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 13. FOREX HEAT MAP -->
+      <div class="max-w-7xl mx-auto px-4 space-y-6">
+        <div class="text-center">
+          <h2 class="text-3xl font-bold text-white">Experience More Than Trading</h2>
+          <p class="text-sm text-gray-400 mt-1">Live G8 Currency Strength & Forex Heat Map</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4 overflow-x-auto">
+          <table id="forex-heatmap" class="w-full text-center text-xs font-mono border-separate border-spacing-1"></table>
+        </div>
+      </div>
+
+      <!-- 14. ADVANCED TRADING TOOLS -->
+      <div class="max-w-7xl mx-auto px-4 space-y-6">
+        <h2 class="text-3xl font-bold text-white text-center">Advanced Trading Tools</h2>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="glass-card rounded-2xl p-5"><h3 class="font-bold text-white">Reliable Execution</h3><p class="text-xs text-gray-400 mt-1">Low-latency order routing across deep institutional pools.</p></div>
+          <div class="glass-card rounded-2xl p-5"><h3 class="font-bold text-white">Intelligent Analysis</h3><p class="text-xs text-gray-400 mt-1">Real-time technical gauges, volatility heat maps, and sentiment scores.</p></div>
+          <div class="glass-card rounded-2xl p-5"><h3 class="font-bold text-white">Transparent Reporting</h3><p class="text-xs text-gray-400 mt-1">Downloadable CSV logs, verified invoices, and P&L statements.</p></div>
+          <div class="glass-card rounded-2xl p-5"><h3 class="font-bold text-white">Intuitive Interface</h3><p class="text-xs text-gray-400 mt-1">Clean institutional dark-mode workspace engineered for speed.</p></div>
+        </div>
+      </div>
+
+      <!-- 15. MOST TRUSTED BRANDS -->
+      <div class="max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-7"><h3 class="text-xl font-bold text-white">Real-Time Market Analysis</h3><p class="text-sm text-gray-400 mt-2">Actionable desk insights refreshed continuously across global London, New York, and Tokyo sessions.</p></div>
+        <div class="glass-card rounded-2xl p-7"><h3 class="text-xl font-bold text-white">Our Trusted Reputation</h3><p class="text-sm text-gray-400 mt-2">Serving 1,240,850+ verified accounts with strict cold-storage custody and dual-jurisdiction compliance.</p></div>
+      </div>
+
+      <!-- 16. HOW IT WORKS -->
+      <div class="max-w-7xl mx-auto px-4 space-y-6">
+        <h2 class="text-3xl font-bold text-white text-center">How It Works</h2>
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="glass-card rounded-2xl p-6 text-center space-y-2"><div class="w-10 h-10 mx-auto rounded-full bg-emerald/15 text-emerald font-bold flex items-center justify-center">1</div><h3 class="font-bold text-white">Deposit</h3><p class="text-xs text-gray-400">Fund your account securely via USDT, USDC, BTC, ETH, or wire transfer.</p></div>
+          <div class="glass-card rounded-2xl p-6 text-center space-y-2"><div class="w-10 h-10 mx-auto rounded-full bg-gold/15 text-gold font-bold flex items-center justify-center">2</div><h3 class="font-bold text-white">Trade</h3><p class="text-xs text-gray-400">Execute spot, FX, indices, or copy automated institutional strategies.</p></div>
+          <div class="glass-card rounded-2xl p-6 text-center space-y-2"><div class="w-10 h-10 mx-auto rounded-full bg-emerald/15 text-emerald font-bold flex items-center justify-center">3</div><h3 class="font-bold text-white">Withdraw</h3><p class="text-xs text-gray-400">Request fast withdrawals anytime with verified TXID tracking.</p></div>
+        </div>
+      </div>
+
+      <!-- 17. TRADE WHAT YOU WANT, WHEN YOU WANT -->
+      <div class="max-w-7xl mx-auto px-4">
+        <div class="glass-card rounded-2xl p-8 text-center space-y-3 bg-gradient-to-r from-[#121821] via-[#10B98114] to-[#121821]">
+          <h2 class="text-3xl font-bold text-white">Trade What You Want, When You Want</h2>
+          <p class="text-sm text-gray-400 max-w-xl mx-auto">Seamless cross-asset access from desktop, web, or mobile with a unified multi-currency margin wallet.</p>
+        </div>
+      </div>
+
+      <!-- 18. START TRADING CTA -->
+      <div class="max-w-7xl mx-auto px-4">
+        <div class="glass-card rounded-2xl p-8 grid lg:grid-cols-4 gap-6 items-center">
+          <div><div class="font-bold text-white">Market Analysis</div><div class="text-xs text-gray-400">Daily institutional briefs</div></div>
+          <div><div class="font-bold text-white">Award-Winning Broker</div><div class="text-xs text-gray-400">Trusted execution desk</div></div>
+          <div><div class="font-bold text-white">Investment Options</div><div class="text-xs text-gray-400">7 flexible account tiers</div></div>
+          <button onclick="showView('auth','register')" class="py-3 px-6 rounded-xl bg-emerald text-obsidian font-bold hover:bg-emerald-dark transition">Start Trading Now</button>
+        </div>
+      </div>
+
+      <!-- 19. CLIENT TESTIMONIALS -->
+      <div class="max-w-7xl mx-auto px-4 space-y-6">
+        <h2 class="text-3xl font-bold text-white text-center">Client Testimonials & Proof Hub</h2>
+        <div id="testimonials-grid" class="grid md:grid-cols-3 gap-5"></div>
+      </div>
+
+    </section>
+
+    <!-- ==================== VIEW: MARKETS ==================== -->
+    <section id="view-markets" class="hidden max-w-7xl mx-auto px-4 py-12 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h1 class="text-3xl font-bold text-white">Global Markets</h1>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button onclick="filterMarkets('all')" class="px-3 py-1.5 rounded-lg bg-emerald text-obsidian font-semibold">All</button>
+          <button onclick="filterMarkets('crypto')" class="px-3 py-1.5 rounded-lg bg-card text-gray-300">Crypto</button>
+          <button onclick="filterMarkets('forex')" class="px-3 py-1.5 rounded-lg bg-card text-gray-300">Forex</button>
+          <button onclick="filterMarkets('shares')" class="px-3 py-1.5 rounded-lg bg-card text-gray-300">Shares</button>
+          <button onclick="filterMarkets('indices')" class="px-3 py-1.5 rounded-lg bg-card text-gray-300">Indices</button>
+          <button onclick="filterMarkets('etfs')" class="px-3 py-1.5 rounded-lg bg-card text-gray-300">ETFs & Energies</button>
+        </div>
+      </div>
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-panel text-xs text-gray-400 uppercase">
+            <tr><th class="px-5 py-3">Symbol</th><th class="px-5 py-3">Category</th><th class="px-5 py-3">Price</th><th class="px-5 py-3">24h %</th><th class="px-5 py-3">Spread</th><th class="px-5 py-3 text-right">Trade</th></tr>
+          </thead>
+          <tbody id="markets-table-body" class="divide-y divide-borderdark/60"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: TRADING TERMINAL ==================== -->
+    <section id="view-terminal" class="hidden max-w-7xl mx-auto px-4 py-8 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <h1 class="text-2xl font-bold text-white">Trading Terminal</h1>
+          <select id="term-pair" onchange="renderTerminal()" class="bg-card border border-borderdark rounded-lg px-3 py-1.5 text-sm text-white">
+            <option value="BTC/USD">BTC/USD</option>
+            <option value="ETH/USD">ETH/USD</option>
+            <option value="SOL/USD">SOL/USD</option>
+            <option value="EUR/USD">EUR/USD</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <button id="mode-real" onclick="setAccountMode('real')" class="px-3 py-1.5 rounded-lg bg-emerald text-obsidian font-bold">Real Account</button>
+          <button id="mode-demo" onclick="setAccountMode('demo')" class="px-3 py-1.5 rounded-lg bg-card text-gray-300">Demo Account ($50,000)</button>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-8 glass-card rounded-2xl p-4">
+          <div class="flex justify-between text-xs text-gray-400 mb-2"><span id="term-pair-label" class="font-bold text-white">BTC/USD</span><span>Candlestick • Live Simulated Feed</span></div>
+          <canvas id="terminal-candles" width="760" height="320" class="w-full h-80 rounded-xl bg-[#0B0E11] border border-borderdark/60"></canvas>
+        </div>
+        <div class="lg:col-span-4 space-y-4">
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <div class="text-xs font-bold text-white uppercase">Quick Order Desk</div>
+            <div class="text-xs text-gray-400 flex justify-between"><span>Available Balance</span><span id="term-balance" class="text-emerald font-mono font-bold">$0.00</span></div>
+            <input id="order-amount" type="number" min="10" step="10" value="500" placeholder="Amount (USD)" class="w-full bg-[#0B0E11] border border-borderdark rounded-lg px-3 py-2 text-sm text-white" />
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="placeOrder('BUY')" class="py-2.5 rounded-lg bg-emerald text-obsidian font-bold text-sm">BUY / LONG</button>
+              <button onclick="placeOrder('SELL')" class="py-2.5 rounded-lg bg-red-500 text-white font-bold text-sm">SELL / SHORT</button>
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs font-bold text-white uppercase mb-2">Order Book</div>
+            <div id="order-book" class="space-y-1 text-xs font-mono"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5">
+        <h3 class="font-bold text-white text-sm mb-3">Recent Trade History</h3>
+        <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-gray-400 border-b border-borderdark"><tr><th class="py-2">Time</th><th class="py-2">Pair</th><th class="py-2">Side</th><th class="py-2">Mode</th><th class="py-2">Amount</th><th class="py-2">Price</th></tr></thead><tbody id="trade-history-tbody" class="divide-y divide-borderdark/50"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: COPY TRADING ==================== -->
+    <section id="view-copy" class="hidden max-w-7xl mx-auto px-4 py-12 space-y-6">
+      <h1 class="text-3xl font-bold text-white">Copy Trading Strategies</h1>
+      <div class="grid md:grid-cols-3 gap-5">
+        <div class="glass-card rounded-2xl p-6 space-y-3"><div class="flex justify-between"><span class="font-bold text-white">Apex Macro Alpha</span><span class="text-emerald font-bold">+38.4%</span></div><p class="text-xs text-gray-400">Systematic BTC/FX momentum engine • Max Drawdown: 6.2%</p><button onclick="showView('auth','signin')" class="w-full py-2 rounded-lg bg-emerald/15 text-emerald font-semibold text-xs">Copy Strategy</button></div>
+        <div class="glass-card rounded-2xl p-6 space-y-3"><div class="flex justify-between"><span class="font-bold text-white">Nordic Yield Neutral</span><span class="text-emerald font-bold">+21.8%</span></div><p class="text-xs text-gray-400">Delta-neutral stablecoin & basis arbitrage • Low Risk</p><button onclick="showView('auth','signin')" class="w-full py-2 rounded-lg bg-emerald/15 text-emerald font-semibold text-xs">Copy Strategy</button></div>
+        <div class="glass-card rounded-2xl p-6 space-y-3"><div class="flex justify-between"><span class="font-bold text-white">Global Indices Trend</span><span class="text-emerald font-bold">+29.1%</span></div><p class="text-xs text-gray-400">NASDAQ 100 & Gold breakout execution • Moderate Risk</p><button onclick="showView('auth','signin')" class="w-full py-2 rounded-lg bg-emerald/15 text-emerald font-semibold text-xs">Copy Strategy</button></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: AUTOMATED STRATEGIES & CALCULATOR ==================== -->
+    <section id="view-strategies" class="hidden max-w-5xl mx-auto px-4 py-12 space-y-6">
+      <h1 class="text-3xl font-bold text-white">Automated Trading & APY Calculator</h1>
+      <div class="glass-card rounded-2xl p-6 grid md:grid-cols-2 gap-6">
+        <div class="space-y-4">
+          <label class="block text-xs text-gray-400">Principal (USD)<input id="calc-principal" type="number" value="5000" oninput="calcApy()" class="mt-1 w-full bg-[#0B0E11] border border-borderdark rounded-lg px-3 py-2 text-white" /></label>
+          <label class="block text-xs text-gray-400">Annual Yield (%)<input id="calc-rate" type="number" value="18" oninput="calcApy()" class="mt-1 w-full bg-[#0B0E11] border border-borderdark rounded-lg px-3 py-2 text-white" /></label>
+          <label class="block text-xs text-gray-400">Months<input id="calc-months" type="number" value="12" oninput="calcApy()" class="mt-1 w-full bg-[#0B0E11] border border-borderdark rounded-lg px-3 py-2 text-white" /></label>
+        </div>
+        <div class="bg-[#0B0E11] border border-borderdark rounded-xl p-6 flex flex-col justify-center space-y-3">
+          <div class="text-xs text-gray-400">Projected Balance</div>
+          <div id="calc-result" class="text-4xl font-extrabold text-emerald font-mono">$5,978.09</div>
+          <div id="calc-profit" class="text-sm text-gold font-mono">Est. Net Profit: +$978.09</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: ABOUT / FAQ / LEGAL / EDUCATION / CONTACT ==================== -->
+    <section id="view-about" class="hidden max-w-4xl mx-auto px-4 py-12 space-y-4">
+      <h1 class="text-3xl font-bold text-white">About ApexVault Capital</h1>
+      <div class="glass-card rounded-2xl p-6 text-sm text-gray-300 leading-relaxed space-y-3">
+        <p>ApexVault Capital is an institutional fintech, brokerage, and digital-asset custody platform serving retail and professional clients across global markets from Anchorage, Alaska, USA and Toronto, Canada.</p>
+        <p>Our mission is to deliver transparent pricing, low-latency trade execution, segregated client funds, and verifiable on-chain deposit/withdrawal accounting.</p>
+      </div>
+    </section>
+
+    <section id="view-faq" class="hidden max-w-4xl mx-auto px-4 py-12 space-y-4">
+      <h1 class="text-3xl font-bold text-white">Frequently Asked Questions</h1>
+      <div class="space-y-3 text-sm">
+        <div class="glass-card rounded-xl p-5"><div class="font-bold text-white">How do I fund my account?</div><p class="text-gray-400 mt-1">Sign in to your Client Dashboard, copy your assigned USDT/USDC/BTC/ETH custody address, and submit your TXID for verification.</p></div>
+        <div class="glass-card rounded-xl p-5"><div class="font-bold text-white">Can I practice before trading live?</div><p class="text-gray-400 mt-1">Yes. Switch to Demo Account ($50,000 virtual funds) anytime inside the Trading Terminal.</p></div>
+        <div class="glass-card rounded-xl p-5"><div class="font-bold text-white">How fast are withdrawals processed?</div><p class="text-gray-400 mt-1">Approved withdrawals are dispatched promptly and logged with an outbound TXID and invoice reference.</p></div>
+      </div>
+    </section>
+
+    <section id="view-legal" class="hidden max-w-4xl mx-auto px-4 py-12 space-y-4">
+      <h1 class="text-3xl font-bold text-white">Legal, Risk Disclosure & Regulation</h1>
+      <div class="glass-card rounded-2xl p-6 text-xs text-gray-400 leading-relaxed space-y-3">
+        <p><strong class="text-white">Risk Warning:</strong> Trading foreign exchange, cryptocurrencies, CFDs, and leveraged derivatives carries significant risk and may not be suitable for all investors. Only allocate capital you can afford to risk.</p>
+        <p><strong class="text-white">Jurisdictions:</strong> ApexVault Capital • Anchorage, Alaska, USA • Toronto, Canada • © 2026.</p>
+      </div>
+    </section>
+
+    <section id="view-education" class="hidden max-w-5xl mx-auto px-4 py-12 space-y-6">
+      <h1 class="text-3xl font-bold text-white">Education & Webinars</h1>
+      <div class="grid md:grid-cols-3 gap-5 text-sm">
+        <div class="glass-card rounded-2xl p-6"><h3 class="font-bold text-white">Bitcoin Market Structure</h3><p class="text-xs text-gray-400 mt-2">Understanding halving cycles, ETF liquidity flows, and institutional custody.</p></div>
+        <div class="glass-card rounded-2xl p-6"><h3 class="font-bold text-white">Forex Risk Management</h3><p class="text-xs text-gray-400 mt-2">Position sizing, pip calculation, stop-loss placement, and correlation hedging.</p></div>
+        <div class="glass-card rounded-2xl p-6"><h3 class="font-bold text-white">Algorithmic Copy Trading</h3><p class="text-xs text-gray-400 mt-2">How to evaluate Sharpe ratios, drawdown limits, and strategy diversification.</p></div>
+      </div>
+    </section>
+
+    <section id="view-contact" class="hidden max-w-3xl mx-auto px-4 py-12 space-y-6">
+      <h1 class="text-3xl font-bold text-white">Contact Our Team</h1>
+      <form onsubmit="event.preventDefault(); alert('Message received! Our desk will respond shortly.'); this.reset();" class="glass-card rounded-2xl p-6 space-y-4">
+        <input required placeholder="Full Name" class="w-full bg-[#0B0E11] border border-borderdark rounded-lg px-4 py-2.5 text-sm text-white" />
+        <input required type="email" placeholder="Email Address" class="w-full bg-[#0B0E11] border border-borderdark rounded-lg px-4 py-2.5 text-sm text-white" />
+        <textarea required rows="4" placeholder="How can we assist you?" class="w-full bg-[#0B0E11] border border-borderdark rounded-lg px-4 py-2.5 text-sm text-white"></textarea>
+        <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald text-obsidian font-bold text-sm">Send Message</button>
+      </form>
+    </section>
+
+    <!-- ==================== VIEW: AUTH ==================== -->
+    <section id="view-auth" class="hidden max-w-md mx-auto px-4 py-16">
+      <div class="glass-card rounded-2xl p-7 space-y-5">
+        <div class="text-center">
+          <h1 id="auth-title" class="text-2xl font-bold text-white">Sign In</h1>
+          <p class="text-xs text-gray-400 mt-1">Access your ApexVault Capital account</p>
+        </div>
+        <form onsubmit="handleAuth(event)" class="space-y-4">
+          <div id="auth-name-wrap" class="hidden">
+            <label class="text-xs text-gray-400">Full Name</label>
+            <input id="auth-name" type="text" placeholder="Alex Morgan" class="mt-1 w-full bg-[#0B0E11] border border-borderdark rounded-lg px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="text-xs text-gray-400">Email</label>
+            <input id="auth-email" required type="email" placeholder="you@example.com" class="mt-1 w-full bg-[#0B0E11] border border-borderdark rounded-lg px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="text-xs text-gray-400">Password</label>
+            <input id="auth-password" required type="password" placeholder="••••••••" class="mt-1 w-full bg-[#0B0E11] border border-borderdark rounded-lg px-3 py-2 text-sm text-white" />
+          </div>
+          <div id="auth-error" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2"></div>
+          <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-xl bg-emerald text-obsidian font-bold text-sm">Sign In</button>
+        </form>
+        <div class="text-center text-xs text-gray-400">
+          <button onclick="toggleAuthMode()" id="auth-toggle-btn" class="text-emerald hover:underline">Need an account? Create one</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: CLIENT DASHBOARD ==================== -->
+    <section id="view-dashboard" class="hidden max-w-7xl mx-auto px-4 py-10 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-white">Client Dashboard</h1>
+          <p id="dash-user-greeting" class="text-xs text-gray-400"></p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="showView('terminal')" class="px-4 py-2 rounded-lg bg-emerald text-obsidian font-bold text-xs">Open Trading Terminal</button>
+          <button onclick="exportCsv('invoices')" class="px-4 py-2 rounded-lg bg-card border border-borderdark text-xs">Export Invoices CSV</button>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-card rounded-2xl p-5"><div class="text-xs text-gray-400">Vault Balance</div><div id="dash-balance" class="text-2xl font-extrabold text-emerald font-mono mt-1">$0.00</div></div>
+        <div class="glass-card rounded-2xl p-5"><div class="text-xs text-gray-400">Account Plan</div><div id="dash-plan" class="text-2xl font-bold text-white mt-1">Beginner</div></div>
+        <div class="glass-card rounded-2xl p-5"><div class="text-xs text-gray-400">KYC Status</div><div id="dash-kyc" class="text-2xl font-bold text-gold mt-1">Pending</div></div>
+        <div class="glass-card rounded-2xl p-5"><div class="text-xs text-gray-400">Demo Balance</div><div class="text-2xl font-bold text-gray-200 font-mono mt-1">$50,000.00</div></div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6">
+        <!-- Deposit -->
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <h3 class="font-bold text-white">Submit Deposit</h3>
+          <div id="custody-list" class="space-y-2 text-xs font-mono"></div>
+          <form onsubmit="submitDeposit(event)" class="space-y-3">
+            <select id="dep-asset" class="w-full bg-[#0B0E11] border border-borderdark rounded-lg px-3 py-2 text-sm text-white">
+              <option value="USDT">USDT (TRC20)</option>
+              <option value="USDC">USDC (ERC20)</option>
+              <option value="BTC">BTC</option>
+              <option value="ETH">ETH</option>
+            </select>
+            <input id="dep-amount" required type="number" min="10" step="any" placeholder="Amount (USD)" class="w-full bg-[#0B0E11] border border-borderdark rounded-lg px-3 py-2 text-sm text-white" />
+            <input id="dep-txid" required placeholder="Transaction Hash / TXID" class="w-full bg-[#0B0E11] border border-borderdark rounded-lg px-3 py-2 text-sm text-white" />
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald text-obsidian font-bold text-sm">Submit Deposit for Approval</button>
+          </form>
+        </div>
+
+        <!-- Withdraw -->
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <h3 class="font-bold text-white">Request Withdrawal</h3>
+          <form onsubmit="submitWithdrawal(event)" class="space-y-3">
+            <select id="wd-asset" class="w-full bg-[#0B0E11] border border-borderdark rounded-lg px-3 py-2 text-sm text-white">
+              <option value="USDT">USDT (TRC20)</option>
+              <option value="BTC">BTC</option>
+              <option value="ETH">ETH</option>
+            </select>
+            <input id="wd-amount" required type="number" min="10" step="any" placeholder="Amount (USD)" class="w-full bg-[#0B0E11] border border-borderdark rounded-lg px-3 py-2 text-sm text-white" />
+            <input id="wd-address" required placeholder="Destination Wallet Address" class="w-full bg-[#0B0E11] border border-borderdark rounded-lg px-3 py-2 text-sm text-white" />
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-gold text-obsidian font-bold text-sm">Request Withdrawal</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Deposits & Invoices Tables -->
+      <div class="grid lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-5">
+          <h3 class="font-bold text-white text-sm mb-3">My Deposit History</h3>
+          <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-gray-400 border-b border-borderdark"><tr><th class="py-2">Asset</th><th class="py-2">Amount</th><th class="py-2">TXID</th><th class="py-2">Status</th></tr></thead><tbody id="dash-deposits-tbody" class="divide-y divide-borderdark/50"></tbody></table></div>
+        </div>
+        <div class="glass-card rounded-2xl p-5">
+          <h3 class="font-bold text-white text-sm mb-3">Verified Invoices</h3>
+          <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-gray-400 border-b border-borderdark"><tr><th class="py-2">Invoice #</th><th class="py-2">Type</th><th class="py-2">Amount</th><th class="py-2">Date</th></tr></thead><tbody id="dash-invoices-tbody" class="divide-y divide-borderdark/50"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: HIDDEN ADMIN CONTROL PLANE ==================== -->
+    <section id="view-admin" class="hidden max-w-7xl mx-auto px-4 py-10 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold text-gold uppercase tracking-wider">Restricted Role</span>
+          <h1 class="text-2xl font-bold text-white">Admin Control Plane</h1>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="exportCsv('users')" class="px-3 py-1.5 rounded-lg bg-card border border-borderdark text-xs">Export Users CSV</button>
+          <button onclick="exportCsv('deposits')" class="px-3 py-1.5 rounded-lg bg-card border border-borderdark text-xs">Export Deposits CSV</button>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div id="admin-kpis" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <!-- Announcement Editor -->
+      <div class="glass-card rounded-2xl p-5 flex flex-wrap gap-3 items-center">
+        <input id="admin-banner-input" placeholder="Global announcement banner text..." class="flex-1 bg-[#0B0E11] border border-borderdark rounded-lg px-3 py-2 text-sm text-white" />
+        <button onclick="saveBanner()" class="px-4 py-2 rounded-lg bg-gold text-obsidian font-bold text-xs">Publish Banner</button>
+      </div>
+
+      <!-- Pending Deposits -->
+      <div class="glass-card rounded-2xl p-5 space-y-3">
+        <h3 class="font-bold text-white text-sm">Deposit Approval Queue</h3>
+        <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-gray-400 border-b border-borderdark"><tr><th class="py-2">User</th><th class="py-2">Asset</th><th class="py-2">Amount</th><th class="py-2">TXID</th><th class="py-2">Status</th><th class="py-2 text-right">Action</th></tr></thead><tbody id="admin-deposits-tbody" class="divide-y divide-borderdark/50"></tbody></table></div>
+      </div>
+
+      <!-- Users Management -->
+      <div class="glass-card rounded-2xl p-5 space-y-3">
+        <h3 class="font-bold text-white text-sm">User Accounts & Balance Adjustments</h3>
+        <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-gray-400 border-b border-borderdark"><tr><th class="py-2">Email</th><th class="py-2">Role</th><th class="py-2">Balance</th><th class="py-2">KYC</th><th class="py-2 text-right">Actions</th></tr></thead><tbody id="admin-users-tbody" class="divide-y divide-borderdark/50"></tbody></table></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-borderdark bg-[#080A0D] mt-16">
+    <div class="max-w-7xl mx-auto px-4 py-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-8 text-xs text-gray-400">
+      <div class="space-y-3">
+        <div class="text-white font-bold text-base">ApexVault <span class="text-emerald">Capital</span></div>
+        <p>Institutional trading brokerage and multi-asset custody platform.</p>
+        <p class="text-gray-500">Anchorage, Alaska, USA • Toronto, Canada • 2026</p>
+      </div>
+      <div class="space-y-2">
+        <div class="text-white font-semibold mb-2">Quick Links</div>
+        <button onclick="showView('about')" class="block hover:text-emerald">About Us</button>
+        <button onclick="showView('about')" class="block hover:text-emerald">Why Choose Us</button>
+        <button onclick="showView('education')" class="block hover:text-emerald">Education</button>
+        <button onclick="showView('contact')" class="block hover:text-emerald">Contact</button>
+      </div>
+      <div class="space-y-2">
+        <div class="text-white font-semibold mb-2">Trading</div>
+        <button onclick="showView('markets','crypto')" class="block hover:text-emerald">Cryptocurrencies</button>
+        <button onclick="showView('markets','forex')" class="block hover:text-emerald">Forex</button>
+        <button onclick="showView('markets','shares')" class="block hover:text-emerald">Shares</button>
+        <button onclick="showView('markets','indices')" class="block hover:text-emerald">Indices</button>
+      </div>
+      <div class="space-y-2">
+        <div class="text-white font-semibold mb-2">Your Account</div>
+        <button onclick="showView('auth','signin')" class="block hover:text-emerald">Log In</button>
+        <button onclick="showView('auth','register')" class="block hover:text-emerald">Create Account</button>
+        <button onclick="showView('terminal')" class="block hover:text-emerald">Demo Account</button>
+        <button onclick="showView('faq')" class="block hover:text-emerald">Help Center</button>
+      </div>
+    </div>
+    <div class="border-t border-borderdark py-4 px-4 text-center text-[11px] text-gray-500">
+      © 2026 ApexVault Capital. All rights reserved. Trading leveraged products involves risk.
+    </div>
+  </footer>
+
+  <!-- FLOATING LIVE CHAT BUBBLE -->
+  <button onclick="alert('ApexVault 24/7 Support Desk is online. Email: support@apexvault.local')" class="fixed bottom-5 right-5 z-50 w-13 h-13 px-4 py-3 rounded-full bg-emerald text-obsidian font-bold text-xs shadow-2xl shadow-emerald/30 hover:scale-105 transition">
+    💬 Live Chat
+  </button>
+
+  <script>
+    const DB_KEY = "apexvault_state_v2";
+    const DEFAULT_STATE = {
+      banner: "",
+      currentUser: null,
+      accountMode: "real",
+      demoBalance: 50000,
+      custody: {
+        USDT: "TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE",
+        USDC: "0x71C7656EC7ab88b098defB751B7401B5f6d8976F",
+        BTC: "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh",
+        ETH: "0x71C7656EC7ab88b098defB751B7401B5f6d8976F"
+      },
+      users: [
+        { email: "admin@apexvault.local", pass: "Admin1234!", name: "System Admin", role: "admin", balance: 0, plan: "Institutional", kyc: "verified" },
+        { email: "demo@apexvault.local", pass: "Demo1234!", name: "Demo Investor", role: "user", balance: 12450, plan: "Standard", kyc: "verified" }
+      ],
+      deposits: [
+        { id: "DEP-101", email: "demo@apexvault.local", asset: "USDT", amount: 5000, txid: "0x9f2a...48e1", status: "approved", date: "2026-12-20" }
+      ],
+      withdrawals: [],
+      invoices: [
+        { id: "INV-AV-1001", email: "demo@apexvault.local", type: "Deposit", amount: 5000, date: "2026-12-20" }
+      ],
+      trades: [],
+      testimonials: [
+        { name: "Marcus T.", loc: "Toronto, CA", text: "Fastest USDT execution and clean invoice tracking I have used on any trading desk.", tag: "Verified Deposit • $18,500" },
+        { name: "Elena R.", loc: "Anchorage, US", text: "The copy trading filters and real-time terminal made scaling my portfolio effortless.", tag: "Verified Withdrawal • $6,200" },
+        { name: "David K.", loc: "London, UK", text: "Zero surprises, tight BTC spreads, and responsive institutional support.", tag: "Verified Member • 2026" }
+      ]
+    };
+
+    const PLANS = [
+      { name: "Beginner", min: "$250", lev: "1:50", spread: "1.4 pips", perks: "Web terminal & daily briefs" },
+      { name: "Standard", min: "$1,000", lev: "1:100", spread: "1.0 pips", perks: "Copy trading access" },
+      { name: "Advanced", min: "$5,000", lev: "1:200", spread: "0.7 pips", perks: "Priority execution desk" },
+      { name: "Business", min: "$15,000", lev: "1:200", spread: "0.4 pips", perks: "Multi-user reporting" },
+      { name: "Premium", min: "$25,000", lev: "1:300", spread: "0.2 pips", perks: "Dedicated analyst" },
+      { name: "Diamond", min: "$50,000", lev: "1:500", spread: "0.0 pips", perks: "Raw institutional spreads" },
+      { name: "CashBack", min: "$10,000", lev: "1:200", spread: "0.5 pips", perks: "Monthly volume rebates" }
+    ];
+
+    const MARKETS = [
+      { sym: "BTC/USD", cat: "crypto", price: 97420.50, chg: 2.48, spread: "0.02%", vol: "$42.8B" },
+      { sym: "ETH/USD", cat: "crypto", price: 3412.80, chg: 1.92, spread: "0.03%", vol: "$19.4B" },
+      { sym: "XRP/USD", cat: "crypto", price: 2.48, chg: 4.15, spread: "0.05%", vol: "$6.1B" },
+      { sym: "ADA/USD", cat: "crypto", price: 1.04, chg: -0.62, spread: "0.05%", vol: "$1.9B" },
+      { sym: "SOL/USD", cat: "crypto", price: 214.60, chg: 3.12, spread: "0.04%", vol: "$5.4B" },
+      { sym: "EUR/USD", cat: "forex", price: 1.0864, chg: 0.14, spread: "0.0 pip", vol: "$82B" },
+      { sym: "GBP/USD", cat: "forex", price: 1.2712, chg: -0.09, spread: "0.2 pip", vol: "$41B" },
+      { sym: "AAPL", cat: "shares", price: 248.35, chg: 1.05, spread: "$0.02", vol: "$9.2B" },
+      { sym: "NVDA", cat: "shares", price: 146.90, chg: 2.84, spread: "$0.03", vol: "$18.7B" },
+      { sym: "NAS100", cat: "indices", price: 21480.0, chg: 0.78, spread: "0.8 pt", vol: "$34B" },
+      { sym: "SPX500", cat: "indices", price: 6042.5, chg: 0.41, spread: "0.4 pt", vol: "$28B" },
+      { sym: "WTI OIL", cat: "etfs", price: 71.24, chg: -0.52, spread: "0.03", vol: "$11B" }
+    ];
+
+    let state = JSON.parse(localStorage.getItem(DB_KEY)) || DEFAULT_STATE;
+    let authMode = "signin";
+    function saveState() { localStorage.setItem(DB_KEY, JSON.stringify(state)); }
+
+    function showView(id, sub) {
+      document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
+      const el = document.getElementById("view-" + id);
+      if (el) el.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (id === "markets") filterMarkets(sub || "all");
+      if (id === "auth" && sub) { authMode = sub; syncAuthForm(); }
+      if (id === "terminal") renderTerminal();
+      if (id === "dashboard") renderDashboard();
+      if (id === "admin") {
+        if (!state.currentUser || state.currentUser.role !== "admin") return showView("auth", "signin");
+        renderAdmin();
+      }
+    }
+    function toggleMobile() { document.getElementById("mobile-menu").classList.add("hidden"); }
+
+    function syncNav() {
+      const u = state.currentUser;
+      document.getElementById("auth-buttons").classList.toggle("hidden", !!u);
+      const pill = document.getElementById("user-pill");
+      pill.classList.toggle("hidden", !u);
+      pill.classList.toggle("flex", !!u);
+      if (u) {
+        document.getElementById("user-email-badge").textContent = u.email;
+        document.getElementById("nav-dashboard").classList.remove("hidden");
+        document.getElementById("m-nav-dashboard").classList.remove("hidden");
+        const isAdmin = u.role === "admin";
+        document.getElementById("nav-admin").classList.toggle("hidden", !isAdmin);
+        document.getElementById("m-nav-admin").classList.toggle("hidden", !isAdmin);
+      } else {
+        document.getElementById("nav-dashboard").classList.add("hidden");
+        document.getElementById("m-nav-dashboard").classList.add("hidden");
+        document.getElementById("nav-admin").classList.add("hidden");
+        document.getElementById("m-nav-admin").classList.add("hidden");
+      }
+      const b = document.getElementById("global-banner");
+      if (state.banner) { b.textContent = state.banner; b.classList.remove("hidden"); }
+      else b.classList.add("hidden");
+    }
+
+    function toggleAuthMode() {
+      authMode = authMode === "signin" ? "register" : "signin";
+      syncAuthForm();
+    }
+    function syncAuthForm() {
+      const isReg = authMode === "register";
+      document.getElementById("auth-title").textContent = isReg ? "Create Account" : "Sign In";
+      document.getElementById("auth-submit-btn").textContent = isReg ? "Create Account" : "Sign In";
+      document.getElementById("auth-toggle-btn").textContent = isReg ? "Already have an account? Sign in" : "Need an account? Create one";
+      document.getElementById("auth-name-wrap").classList.toggle("hidden", !isReg);
+      document.getElementById("auth-error").classList.add("hidden");
+    }
+
+    function handleAuth(e) {
+      e.preventDefault();
+      const email = document.getElementById("auth-email").value.trim().toLowerCase();
+      const pass = document.getElementById("auth-password").value;
+      const err = document.getElementById("auth-error");
+      if (authMode === "register") {
+        if (state.users.find(u => u.email === email)) {
+          err.textContent = "Account already exists."; err.classList.remove("hidden"); return;
+        }
+        const name = document.getElementById("auth-name").value.trim() || "Investor";
+        const newUser = { email, pass, name, role: "user", balance: 0, plan: "Beginner", kyc: "pending" };
+        state.users.push(newUser);
+        state.currentUser = newUser;
+        saveState(); syncNav(); showView("dashboard");
+      } else {
+        const user = state.users.find(u => u.email === email && u.pass === pass);
+        if (!user) { err.textContent = "Invalid email or password."; err.classList.remove("hidden"); return; }
+        state.currentUser = user;
+        saveState(); syncNav();
+        showView(user.role === "admin" ? "admin" : "dashboard");
+      }
+    }
+
+    function logout() { state.currentUser = null; saveState(); syncNav(); showView("home"); }
+
+    function renderHomeSections() {
+      document.getElementById("plans-grid").innerHTML = PLANS.map(p => `
+        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="text-emerald font-bold text-lg">${p.name}</div>
+            <div class="text-2xl font-extrabold text-white">${p.min} <span class="text-xs font-normal text-gray-400">min</span></div>
+            <div class="text-xs text-gray-400 space-y-1 pt-2 border-t border-borderdark">
+              <div>Leverage: <span class="text-white">${p.lev}</span></div>
+              <div>Spreads: <span class="text-gold">${p.spread}</span></div>
+              <div>${p.perks}</div>
+            </div>
+          </div>
+          <button onclick="showView('auth','signin')" class="w-full py-2 rounded-xl bg-emerald/15 border border-emerald/40 text-emerald text-xs font-bold hover:bg-emerald hover:text-obsidian transition">Select Plan</button>
+        </div>`).join("");
+
+      document.getElementById("testimonials-grid").innerHTML = state.testimonials.map(t => `
+        <div class="glass-card rounded-2xl p-6 space-y-3">
+          <div class="text-xs text-emerald font-semibold">${t.tag}</div>
+          <p class="text-sm text-gray-300 leading-relaxed">"${t.text}"</p>
+          <div class="text-xs text-gray-400"><strong class="text-white">${t.name}</strong> • ${t.loc}</div>
+        </div>`).join("");
+
+      const pairs = ["USD","EUR","GBP","JPY","AUD","CAD"];
+      document.getElementById("forex-heatmap").innerHTML = `<thead><tr><th></th>${pairs.map(p=>`<th class="p-2 text-gray-400">${p}</th>`).join("")}</tr></thead><tbody>` +
+        pairs.map(r => `<tr><th class="p-2 text-gray-400">${r}</th>${pairs.map(c => {
+          if (r === c) return `<td class="p-2 bg-card/40 rounded text-gray-600">—</td>`;
+          const val = ((Math.sin(r.charCodeAt(0)+c.charCodeAt(0)) * 0.9)).toFixed(2);
+          const cls = val >= 0 ? "bg-emerald/20 text-emerald" : "bg-red-500/20 text-red-400";
+          return `<td class="p-2 rounded ${cls}">${val>=0?"+":""}${val}%</td>`;
+        }).join("")}</tr>`).join("") + `</tbody>`;
+    }
+
+    function renderMarketTables() {
+      document.getElementById("ticker-strip").innerHTML = [...MARKETS, ...MARKETS].map(m =>
+        `<span class="inline-block mr-8"><strong class="text-white">${m.sym}</strong> <span class="font-mono">$${m.price.toLocaleString()}</span> <span class="${m.chg>=0?'text-emerald':'text-red-400'}">${m.chg>=0?'+':''}${m.chg.toFixed(2)}%</span></span>`
+      ).join("");
+
+      document.getElementById("home-overview-tbody").innerHTML = MARKETS.slice(0,6).map(m => `
+        <tr><td class="py-2.5 font-semibold text-white">${m.sym}</td><td class="py-2.5 font-mono">$${m.price.toLocaleString()}</td><td class="py-2.5 ${m.chg>=0?'text-emerald':'text-red-400'}">${m.chg>=0?'+':''}${m.chg.toFixed(2)}%</td><td class="py-2.5 text-gray-400">${m.spread}</td><td class="py-2.5 text-right"><button onclick="showView('terminal')" class="text-xs text-emerald font-semibold">Trade</button></td></tr>`).join("");
+
+      document.getElementById("home-crypto-table").innerHTML = MARKETS.filter(m=>m.cat==='crypto').map(m => `
+        <tr><td class="px-5 py-3 font-bold text-white">${m.sym}</td><td class="px-5 py-3 font-mono">$${m.price.toLocaleString()}</td><td class="px-5 py-3 ${m.chg>=0?'text-emerald':'text-red-400'}">${m.chg>=0?'+':''}${m.chg.toFixed(2)}%</td><td class="px-5 py-3 text-gray-400">${m.spread}</td><td class="px-5 py-3 text-gray-300 font-mono">${m.vol}</td></tr>`).join("");
+    }
+
+    function filterMarkets(cat) {
+      const list = cat === "all" ? MARKETS : MARKETS.filter(m => m.cat === cat);
+      document.getElementById("markets-table-body").innerHTML = list.map(m => `
+        <tr><td class="px-5 py-3 font-bold text-white">${m.sym}</td><td class="px-5 py-3 uppercase text-xs text-gray-400">${m.cat}</td><td class="px-5 py-3 font-mono">$${m.price.toLocaleString()}</td><td class="px-5 py-3 ${m.chg>=0?'text-emerald':'text-red-400'}">${m.chg>=0?'+':''}${m.chg.toFixed(2)}%</td><td class="px-5 py-3 text-gray-400">${m.spread}</td><td class="px-5 py-3 text-right"><button onclick="showView('terminal')" class="px-3 py-1 rounded bg-emerald/15 text-emerald text-xs font-semibold">Trade</button></td></tr>`).join("");
+    }
+
+    function drawHeroChart() {
+      const c = document.getElementById("hero-btc-chart"); if (!c) return;
+      const ctx = c.getContext("2d"); ctx.clearRect(0,0,c.width,c.height);
+      const pts = [68,72,65,78,74,82,80,88,85,94,91,102,98,108];
+      ctx.beginPath(); ctx.strokeStyle = "#10B981"; ctx.lineWidth = 2.5;
+      pts.forEach((p,i) => { const x = (i/(pts.length-1))*c.width; const y = c.height - p; i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y); });
+      ctx.stroke();
+    }
+    function setBtcTab(btn) {
+      document.querySelectorAll(".btc-tab").forEach(b => { b.classList.remove("bg-emerald","text-obsidian","font-semibold"); b.classList.add("bg-card","text-gray-300"); });
+      btn.classList.add("bg-emerald","text-obsidian","font-semibold"); drawHeroChart();
+    }
+
+    function setAccountMode(mode) {
+      state.accountMode = mode; saveState();
+      document.getElementById("mode-real").className = mode==='real' ? "px-3 py-1.5 rounded-lg bg-emerald text-obsidian font-bold" : "px-3 py-1.5 rounded-lg bg-card text-gray-300";
+      document.getElementById("mode-demo").className = mode==='demo' ? "px-3 py-1.5 rounded-lg bg-gold text-obsidian font-bold" : "px-3 py-1.5 rounded-lg bg-card text-gray-300";
+      renderTerminal();
+    }
+
+    function renderTerminal() {
+      const pair = document.getElementById("term-pair").value;
+      document.getElementById("term-pair-label").textContent = pair;
+      const bal = state.accountMode === "demo" ? state.demoBalance : (state.currentUser ? state.currentUser.balance : 0);
+      document.getElementById("term-balance").textContent = "$" + bal.toLocaleString(undefined,{minimumFractionDigits:2});
+      const c = document.getElementById("terminal-candles"); const ctx = c.getContext("2d");
+      ctx.clearRect(0,0,c.width,c.height);
+      for (let i=0;i<26;i++) {
+        const up = Math.sin(i*1.7 + pair.length) > -0.1;
+        const x = 20 + i*28; const h = 30 + Math.abs(Math.cos(i*2.1))*90; const y = 160 - Math.sin(i*0.5)*50 - h/2;
+        ctx.strokeStyle = up ? "#10B981" : "#EF4444"; ctx.fillStyle = up ? "#10B981" : "#EF4444";
+        ctx.beginPath(); ctx.moveTo(x+7,y-14); ctx.lineTo(x+7,y+h+14); ctx.stroke();
+        ctx.fillRect(x,y,14,Math.max(12,h));
+      }
+      const m = MARKETS.find(x=>x.sym===pair) || MARKETS[0];
+      document.getElementById("order-book").innerHTML = [3,2,1].map(i=>`<div class="flex justify-between text-red-400"><span>${(m.price*(1+i*0.0005)).toFixed(2)}</span><span>${(0.4*i).toFixed(2)}</span></div>`).join("") +
+        `<div class="py-1 my-1 border-y border-borderdark text-center text-white font-bold">$${m.price.toFixed(2)}</div>` +
+        [1,2,3].map(i=>`<div class="flex justify-between text-emerald"><span>${(m.price*(1-i*0.0005)).toFixed(2)}</span><span>${(0.5*i).toFixed(2)}</span></div>`).join("");
+      document.getElementById("trade-history-tbody").innerHTML = state.trades.slice().reverse().map(t=>
+        `<tr><td class="py-2">${t.time}</td><td class="py-2 font-bold">${t.pair}</td><td class="py-2 ${t.side==='BUY'?'text-emerald':'text-red-400'}">${t.side}</td><td class="py-2 uppercase">${t.mode}</td><td class="py-2 font-mono">$${t.amount}</td><td class="py-2 font-mono">$${t.price}</td></tr>`).join("") || `<tr><td colspan="6" class="py-3 text-gray-500">No trades executed yet.</td></tr>`;
+    }
+
+    function placeOrder(side) {
+      const amt = parseFloat(document.getElementById("order-amount").value || 0);
+      if (amt <= 0) return;
+      const pair = document.getElementById("term-pair").value;
+      const m = MARKETS.find(x=>x.sym===pair) || MARKETS[0];
+      if (state.accountMode === "demo") {
+        if (amt > state.demoBalance) return alert("Insufficient demo balance.");
+        state.demoBalance -= amt * 0.01;
+      } else {
+        if (!state.currentUser) return showView("auth","signin");
+        if (amt > state.currentUser.balance) return alert("Insufficient real balance. Fund your account in Dashboard.");
+      }
+      state.trades.push({ time: new Date().toLocaleTimeString(), pair, side, mode: state.accountMode, amount: amt, price: m.price.toFixed(2) });
+      saveState(); renderTerminal();
+    }
+
+    function calcApy() {
+      const p = parseFloat(document.getElementById("calc-principal").value||0);
+      const r = parseFloat(document.getElementById("calc-rate").value||0)/100;
+      const m = parseFloat(document.getElementById("calc-months").value||0);
+      const total = p * Math.pow(1 + r/12, m);
+      document.getElementById("calc-result").textContent = "$" + total.toLocaleString(undefined,{maximumFractionDigits:2});
+      document.getElementById("calc-profit").textContent = "Est. Net Profit: +$" + (total - p).toLocaleString(undefined,{maximumFractionDigits:2});
+    }
+
+    function renderDashboard() {
+      const u = state.currentUser; if (!u) return showView("auth","signin");
+      const liveU = state.users.find(x=>x.email===u.email) || u; state.currentUser = liveU;
+      document.getElementById("dash-user-greeting").textContent = `${liveU.name} (${liveU.email})`;
+      document.getElementById("dash-balance").textContent = "$" + liveU.balance.toLocaleString(undefined,{minimumFractionDigits:2});
+      document.getElementById("dash-plan").textContent = liveU.plan;
+      document.getElementById("dash-kyc").textContent = liveU.kyc.toUpperCase();
+      document.getElementById("custody-list").innerHTML = Object.entries(state.custody).map(([k,v])=>
+        `<div class="flex items-center justify-between bg-[#0B0E11] border border-borderdark rounded-lg px-3 py-2"><span><strong class="text-gold">${k}:</strong> <span class="text-gray-300">${v.slice(0,18)}...</span></span><button onclick="navigator.clipboard.writeText('${v}');alert('${k} address copied!')" class="text-emerald font-sans font-semibold">Copy</button></div>`).join("");
+      document.getElementById("dash-deposits-tbody").innerHTML = state.deposits.filter(d=>d.email===liveU.email).map(d=>
+        `<tr><td class="py-2">${d.asset}</td><td class="py-2 font-mono">$${d.amount}</td><td class="py-2 text-gray-400">${d.txid}</td><td class="py-2 uppercase ${d.status==='approved'?'text-emerald':'text-gold'}">${d.status}</td></tr>`).join("") || `<tr><td colspan="4" class="py-2 text-gray-500">No deposits yet.</td></tr>`;
+      document.getElementById("dash-invoices-tbody").innerHTML = state.invoices.filter(i=>i.email===liveU.email).map(i=>
+        `<tr><td class="py-2 font-mono">${i.id}</td><td class="py-2">${i.type}</td><td class="py-2 font-mono">$${i.amount}</td><td class="py-2 text-gray-400">${i.date}</td></tr>`).join("") || `<tr><td colspan="4" class="py-2 text-gray-500">No invoices yet.</td></tr>`;
+    }
+
+    function submitDeposit(e) {
+      e.preventDefault();
+      state.deposits.push({
+        id: "DEP-" + Math.floor(1000+Math.random()*9000),
+        email: state.currentUser.email,
+        asset: document.getElementById("dep-asset").value,
+        amount: parseFloat(document.getElementById("dep-amount").value),
+        txid: document.getElementById("dep-txid").value.trim(),
+        status: "pending",
+        date: new Date().toISOString().slice(0,10)
+      });
+      saveState(); e.target.reset(); renderDashboard(); alert("Deposit submitted for Admin approval.");
+    }
+
+    function submitWithdrawal(e) {
+      e.preventDefault();
+      const amt = parseFloat(document.getElementById("wd-amount").value);
+      if (amt > state.currentUser.balance) return alert("Insufficient balance.");
+      state.withdrawals.push({
+        id: "WD-" + Math.floor(1000+Math.random()*9000),
+        email: state.currentUser.email,
+        asset: document.getElementById("wd-asset").value,
+        amount: amt,
+        address: document.getElementById("wd-address").value.trim(),
+        status: "pending",
+        date: new Date().toISOString().slice(0,10)
+      });
+      saveState(); e.target.reset(); alert("Withdrawal request submitted.");
+    }
+
+    function renderAdmin() {
+      const totalBal = state.users.reduce((s,u)=>s+u.balance,0);
+      const pendingDeps = state.deposits.filter(d=>d.status==='pending').length;
+      document.getElementById("admin-kpis").innerHTML = `
+        <div class="glass-card rounded-2xl p-5"><div class="text-xs text-gray-400">Total Users</div><div class="text-2xl font-bold text-white mt-1">${state.users.length}</div></div>
+        <div class="glass-card rounded-2xl p-5"><div class="text-xs text-gray-400">Total Client Balance</div><div class="text-2xl font-bold text-emerald font-mono mt-1">$${totalBal.toLocaleString()}</div></div>
+        <div class="glass-card rounded-2xl p-5"><div class="text-xs text-gray-400">Pending Deposits</div><div class="text-2xl font-bold text-gold mt-1">${pendingDeps}</div></div>
+        <div class="glass-card rounded-2xl p-5"><div class="text-xs text-gray-400">Invoices Issued</div><div class="text-2xl font-bold text-white mt-1">${state.invoices.length}</div></div>`;
+      document.getElementById("admin-banner-input").value = state.banner;
+      document.getElementById("admin-deposits-tbody").innerHTML = state.deposits.map(d=>`
+        <tr><td class="py-2">${d.email}</td><td class="py-2">${d.asset}</td><td class="py-2 font-mono">$${d.amount}</td><td class="py-2 text-gray-400">${d.txid}</td><td class="py-2 uppercase">${d.status}</td>
+        <td class="py-2 text-right">${d.status==='pending'?`<button onclick="approveDeposit('${d.id}')" class="px-2 py-1 rounded bg-emerald text-obsidian font-bold mr-1">Approve</button><button onclick="rejectDeposit('${d.id}')" class="px-2 py-1 rounded bg-red-500/80 text-white">Reject</button>`:'—'}</td></tr>`).join("");
+      document.getElementById("admin-users-tbody").innerHTML = state.users.map(u=>`
+        <tr><td class="py-2">${u.email}</td><td class="py-2 uppercase">${u.role}</td><td class="py-2 font-mono">$${u.balance.toLocaleString()}</td><td class="py-2 uppercase">${u.kyc}</td>
+        <td class="py-2 text-right space-x-1"><button onclick="adjustBalance('${u.email}',500)" class="px-2 py-1 rounded bg-emerald/20 text-emerald">+500</button><button onclick="toggleKyc('${u.email}')" class="px-2 py-1 rounded bg-gold/20 text-gold">Toggle KYC</button></td></tr>`).join("");
+    }
+
+    function saveBanner() { state.banner = document.getElementById("admin-banner-input").value.trim(); saveState(); syncNav(); alert("Banner updated!"); }
+    function approveDeposit(id) {
+      const d = state.deposits.find(x=>x.id===id); if (!d) return;
+      d.status = "approved";
+      const u = state.users.find(x=>x.email===d.email); if (u) u.balance += d.amount;
+      state.invoices.push({ id: "INV-AV-" + Math.floor(1000+Math.random()*9000), email: d.email, type: "Deposit", amount: d.amount, date: new Date().toISOString().slice(0,10) });
+      saveState(); renderAdmin();
+    }
+    function rejectDeposit(id) { const d = state.deposits.find(x=>x.id===id); if (d) { d.status = "rejected"; saveState(); renderAdmin(); } }
+    function adjustBalance(email, amt) { const u = state.users.find(x=>x.email===email); if (u) { u.balance += amt; saveState(); renderAdmin(); } }
+    function toggleKyc(email) { const u = state.users.find(x=>x.email===email); if (u) { u.kyc = u.kyc==='verified'?'pending':'verified'; saveState(); renderAdmin(); } }
+
+    function exportCsv(type) {
+      const rows = state[type] || [];
+      if (!rows.length) return alert("No records to export.");
+      const keys = Object.keys(rows[0]);
+      const csv = [keys.join(","), ...rows.map(r=>keys.map(k=>JSON.stringify(r[k]??"")).join(","))].join("
+");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+      a.download = `apexvault_${type}.csv`; a.click();
+    }
+
+    // Live clock & subtle price ticker
+    setInterval(() => {
+      document.getElementById("live-clock").textContent = new Date().toLocaleTimeString();
+    }, 1000);
+    setInterval(() => {
+      const btc = MARKETS[0];
+      const delta = (Math.random()-0.48)*140;
+      btc.price = Math.max(90000, btc.price + delta);
+      const el = document.getElementById("btc-price-display");
+      el.textContent = "$" + btc.price.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+      const card = document.getElementById("btc-live-card");
+      card.classList.remove("flash-up","flash-down");
+      void card.offsetWidth;
+      card.classList.add(delta >= 0 ? "flash-up" : "flash-down");
+    }, 4500);
+
+    // Init
+    syncNav(); renderHomeSections(); renderMarketTables(); drawHeroChart(); calcApy();
+  </script>
+</body>
+</html>
