@@ -593,9 +593,6 @@ async def admin_approve_deposit(dep_id: int, apex_session: Optional[str] = Cooki
     admin = require_admin(apex_session)
     if not admin:
         return RedirectResponse("/admin", status_code=303)
-    kyc_status = kyc_status.strip().lower()
-    if kyc_status not in {"pending", "verified", "rejected"}:
-        return RedirectResponse("/admin?msg=Invalid+KYC+status.", status_code=303)
     conn = get_db()
     dep = conn.execute("SELECT d.*, u.email FROM deposits d JOIN users u ON u.id = d.user_id WHERE d.id = ?", (dep_id,)).fetchone()
     if dep and dep["status"] == "pending":
@@ -682,6 +679,9 @@ async def admin_update_kyc(target_id: int, kyc_status: str = Form(...), apex_ses
     admin = require_admin(apex_session)
     if not admin:
         return RedirectResponse("/admin", status_code=303)
+    kyc_status = kyc_status.strip().lower()
+    if kyc_status not in {"pending", "verified", "rejected"}:
+        return RedirectResponse("/admin?msg=Invalid+KYC+status.", status_code=303)
     conn = get_db()
     conn.execute("UPDATE users SET kyc_status = ? WHERE id = ?", (kyc_status.strip(), target_id))
     conn.commit()
