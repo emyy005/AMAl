@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import io
 import json
+import math
 import os
 import secrets
 import sqlite3
@@ -25,7 +26,7 @@ app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, "static")), na
 templates = Jinja2Templates(directory=os.path.join(BASE_DIR, "templates"))
 
 # Override via Vercel Environment Variables for production security
-SECRET_KEY = os.environ.get("APEX_SECRET_KEY", "apexvault-prod-secret-change-me-2026")
+SECRET_KEY = os.environ.get("APEX_SECRET_KEY") or secrets.token_hex(32)
 ADMIN_EMAIL = os.environ.get("APEX_ADMIN_EMAIL", "admin@apexvault.local").strip().lower()
 ADMIN_PASSWORD = os.environ.get("APEX_ADMIN_PASSWORD", "Admin1234!")
 
@@ -46,6 +47,15 @@ def verify_password(password: str, stored: str) -> bool:
         return hmac.compare_digest(hash_password(password, salt), stored)
     except Exception:
         return False
+
+def valid_money(amount: float) -> bool:
+    return math.isfinite(amount) and amount > 0
+
+def safe_csv_value(value):
+    text = "" if value is None else str(value)
+    if text.startswith(("=", "+", "-", "@")):
+        return "'" + text
+    return text
 
 def get_db():
     conn = sqlite3.connect(DB_PATH)
@@ -233,6 +243,16 @@ def init_db():
                VALUES (?, ?, 'ApexVault Admin', 'admin', 1, 'verified', '', 0.0, ?)""",
             (ADMIN_EMAIL, hash_password(ADMIN_PASSWORD), utc_now_iso()),
         )
+    else:
+        cur.execute(
+            "UPDATE users SET role = 'admin', is_active = 1 WHERE id = ?",
+            (admin_row["id"],),
+        )
+
+    cur.execute(
+        "DELETE FROM sessions WHERE expires_at <= ?",
+        (datetime.now(timezone.utc).isoformat(),),
+    )
 
     if cur.execute("SELECT COUNT(*) FROM users").fetchone()[0] < 2:
         now = utc_now_iso()
@@ -259,6 +279,14 @@ def init_db():
     conn.close()
 
 init_db()
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    return response
 
 # ---------------------------------------------------------------------------
 # Auth & helpers
@@ -373,26 +401,33 @@ async def auth_signin(email: str = Form(...), password: str = Form(...)):
     log_event(u["id"], "auth.signed_in", "/auth")
     dest = "/admin" if u["role"] == "admin" else "/dashboard"
     resp = RedirectResponse(dest, status_code=303)
-    resp.set_cookie("apex_session", token, httponly=True, samesite="lax", max_age=7 * 86400)
+    resp.set_cookie("apex_session", token, httponly=True, samesite="lax", secure=IS_VERCEL, max_age=7 * 86400)
     return resp
 
 @app.post("/auth/register")
 async def auth_register(full_name: str = Form(...), email: str = Form(...), password: str = Form(...), inviter_code: str = Form(default="")):
-    if len(password) < 6:
-        return RedirectResponse("/auth?mode=register&error=Password+must+be+at+least+6+characters", status_code=303)
+    full_name = full_name.strip()
+    email = email.strip().lower()
+    inviter_code = inviter_code.strip()
+    if not full_name:
+        return RedirectResponse("/auth?mode=register&error=Full+name+is+required", status_code=303)
+    if len(password) < 8:
+        return RedirectResponse("/auth?mode=register&error=Password+must+be+at+least+8+characters", status_code=303)
+    if len(email) > 254 or "@" not in email:
+        return RedirectResponse("/auth?mode=register&error=Enter+a+valid+email+address", status_code=303)
     conn = get_db()
-    if conn.execute("SELECT id FROM users WHERE lower(email) = lower(?)", (email.strip(),)).fetchone():
+    if conn.execute("SELECT id FROM users WHERE lower(email) = lower(?)", (email,)).fetchone():
         conn.close()
         return RedirectResponse("/auth?mode=register&error=Email+already+registered", status_code=303)
     cur = conn.cursor()
     cur.execute("INSERT INTO users (email, password_hash, full_name, role, is_active, kyc_status, inviter_code, balance_usd, created_at) VALUES (?, ?, ?, 'user', 1, 'pending', ?, 0.0, ?)",
-                (email.strip().lower(), hash_password(password), full_name.strip(), inviter_code.strip(), utc_now_iso()))
+                (email, hash_password(password), full_name, inviter_code, utc_now_iso()))
     uid = cur.lastrowid
     conn.commit()
     conn.close()
     token = create_session(uid)
     resp = RedirectResponse("/dashboard?welcome=1", status_code=303)
-    resp.set_cookie("apex_session", token, httponly=True, samesite="lax", max_age=7 * 86400)
+    resp.set_cookie("apex_session", token, httponly=True, samesite="lax", secure=IS_VERCEL, max_age=7 * 86400)
     return resp
 
 @app.get("/auth/logout")
@@ -436,11 +471,20 @@ async def submit_deposit(asset: str = Form(...), amount_usd: float = Form(...), 
     user = get_current_user(apex_session)
     if not user:
         return RedirectResponse("/auth?mode=signin", status_code=303)
-    if amount_usd <= 0:
+    if not valid_money(amount_usd):
         return RedirectResponse("/dashboard?msg=Amount+must+be+greater+than+0", status_code=303)
+    txid = txid.strip()
+    asset = asset.strip().upper()
+    if not txid:
+        return RedirectResponse("/dashboard?msg=Transaction+ID+is+required", status_code=303)
     conn = get_db()
+    wallet = conn.execute("SELECT 1 FROM custody_wallets WHERE asset = ?", (asset,)).fetchone()
+    strategy = conn.execute("SELECT 1 FROM strategies WHERE id = ? AND is_active = 1", (strategy_id,)).fetchone()
+    if not wallet or not strategy:
+        conn.close()
+        return RedirectResponse("/dashboard?msg=Invalid+asset+or+strategy", status_code=303)
     conn.execute("INSERT INTO deposits (user_id, asset, amount_usd, txid, strategy_id, status, created_at) VALUES (?, ?, ?, ?, ?, 'pending', ?)",
-                 (user["id"], asset.strip().upper(), float(amount_usd), txid.strip(), int(strategy_id), utc_now_iso()))
+                 (user["id"], asset, float(amount_usd), txid, int(strategy_id), utc_now_iso()))
     conn.commit()
     conn.close()
     log_event(user["id"], "deposit.submitted", "/dashboard", {"asset": asset, "amount_usd": amount_usd})
@@ -451,11 +495,18 @@ async def submit_withdrawal(asset: str = Form(...), amount_usd: float = Form(...
     user = get_current_user(apex_session)
     if not user:
         return RedirectResponse("/auth?mode=signin", status_code=303)
-    if amount_usd <= 0 or amount_usd > float(user["balance_usd"]):
+    if not valid_money(amount_usd) or amount_usd > float(user["balance_usd"]):
         return RedirectResponse("/dashboard?msg=Insufficient+balance+for+withdrawal", status_code=303)
+    destination_address = destination_address.strip()
+    asset = asset.strip().upper()
+    if not destination_address:
+        return RedirectResponse("/dashboard?msg=Destination+wallet+address+is+required", status_code=303)
     conn = get_db()
+    if not conn.execute("SELECT 1 FROM custody_wallets WHERE asset = ?", (asset,)).fetchone():
+        conn.close()
+        return RedirectResponse("/dashboard?msg=Invalid+asset", status_code=303)
     conn.execute("INSERT INTO withdrawals (user_id, asset, amount_usd, destination_address, status, created_at) VALUES (?, ?, ?, ?, 'pending', ?)",
-                 (user["id"], asset.strip().upper(), float(amount_usd), destination_address.strip(), utc_now_iso()))
+                 (user["id"], asset, float(amount_usd), destination_address, utc_now_iso()))
     conn.commit()
     conn.close()
     log_event(user["id"], "withdrawal.requested", "/dashboard", {"asset": asset, "amount_usd": amount_usd})
@@ -476,9 +527,12 @@ async def update_profile(full_name: str = Form(...), inviter_code: str = Form(de
     user = get_current_user(apex_session)
     if not user:
         return RedirectResponse("/auth?mode=signin", status_code=303)
+    full_name = full_name.strip()
+    if not full_name:
+        return RedirectResponse("/settings?msg=Full+name+is+required.", status_code=303)
     conn = get_db()
     conn.execute("UPDATE users SET full_name = ?, inviter_code = ?, notifications = ? WHERE id = ?",
-                 (full_name.strip(), inviter_code.strip(), 1 if notifications else 0, user["id"]))
+                 (full_name, inviter_code.strip(), 1 if notifications else 0, user["id"]))
     conn.commit()
     conn.close()
     return RedirectResponse("/settings?msg=Profile+saved.", status_code=303)
@@ -539,6 +593,9 @@ async def admin_approve_deposit(dep_id: int, apex_session: Optional[str] = Cooki
     admin = require_admin(apex_session)
     if not admin:
         return RedirectResponse("/admin", status_code=303)
+    kyc_status = kyc_status.strip().lower()
+    if kyc_status not in {"pending", "verified", "rejected"}:
+        return RedirectResponse("/admin?msg=Invalid+KYC+status.", status_code=303)
     conn = get_db()
     dep = conn.execute("SELECT d.*, u.email FROM deposits d JOIN users u ON u.id = d.user_id WHERE d.id = ?", (dep_id,)).fetchone()
     if dep and dep["status"] == "pending":
@@ -598,6 +655,8 @@ async def admin_adjust_balance(target_id: int, delta_usd: float = Form(...), ape
     admin = require_admin(apex_session)
     if not admin:
         return RedirectResponse("/admin", status_code=303)
+    if not math.isfinite(delta_usd):
+        return RedirectResponse("/admin?msg=Invalid+balance+adjustment.", status_code=303)
     conn = get_db()
     conn.execute("UPDATE users SET balance_usd = MAX(0, balance_usd + ?) WHERE id = ?", (float(delta_usd), target_id))
     conn.commit()
@@ -634,6 +693,8 @@ async def admin_update_wallet(asset: str = Form(...), address: str = Form(...), 
     admin = require_admin(apex_session)
     if not admin:
         return RedirectResponse("/admin", status_code=303)
+    if not address.strip():
+        return RedirectResponse("/admin?msg=Wallet+address+is+required.", status_code=303)
     conn = get_db()
     conn.execute("UPDATE custody_wallets SET address = ?, updated_at = ? WHERE asset = ?", (address.strip(), utc_now_iso(), asset.strip().upper()))
     conn.commit()
@@ -650,6 +711,8 @@ async def admin_add_strategy(
     admin = require_admin(apex_session)
     if not admin:
         return RedirectResponse("/admin", status_code=303)
+    if not math.isfinite(apy_numeric) or not math.isfinite(min_allocation) or apy_numeric < 0 or min_allocation < 0 or lockup_days < 0:
+        return RedirectResponse("/admin?msg=Invalid+strategy+values.", status_code=303)
     conn = get_db()
     conn.execute(
         "INSERT INTO strategies (name, asset, apy_range, apy_numeric, lockup_days, risk_tier, min_allocation, description, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)",
@@ -668,6 +731,8 @@ async def admin_add_testimonial(
     admin = require_admin(apex_session)
     if not admin:
         return RedirectResponse("/admin", status_code=303)
+    if not valid_money(payout_usd):
+        return RedirectResponse("/admin?msg=Invalid+payout+amount.", status_code=303)
     conn = get_db()
     conn.execute(
         "INSERT INTO testimonials (name, location, asset, payout_usd, quote, created_at) VALUES (?, ?, ?, ?, ?, ?)",
@@ -723,7 +788,7 @@ async def admin_export_csv(kind: str, apex_session: Optional[str] = Cookie(defau
     if rows:
         writer.writerow(rows[0].keys())
         for r in rows:
-            writer.writerow(list(r))
+            writer.writerow([safe_csv_value(value) for value in r])
     buf.seek(0)
     return StreamingResponse(
         iter([buf.getvalue()]),
@@ -734,11 +799,23 @@ async def admin_export_csv(kind: str, apex_session: Optional[str] = Cookie(defau
 # ---------------------------------------------------------------------------
 # API / Telemetry / AI Firewall
 # ---------------------------------------------------------------------------
+@app.get("/health")
+async def health():
+    return {"status": "ok", "database": "ready"}
+
 @app.post("/api/event")
 async def api_event(request: Request, apex_session: Optional[str] = Cookie(default=None)):
     user = get_current_user(apex_session)
-    body = await request.json()
-    log_event(user["id"] if user else None, body.get("event_type", "client.event"), body.get("path", "/"), body.get("metadata"))
+    try:
+        body = await request.json()
+    except Exception:
+        return JSONResponse({"error": "Invalid JSON body"}, status_code=400)
+    if not isinstance(body, dict):
+        return JSONResponse({"error": "JSON body must be an object"}, status_code=400)
+    metadata = body.get("metadata")
+    if not isinstance(metadata, dict):
+        metadata = {}
+    log_event(user["id"] if user else None, str(body.get("event_type", "client.event"))[:100], str(body.get("path", "/"))[:500], metadata)
     return JSONResponse({"ok": True})
 
 @app.get("/api/firewall/status")
