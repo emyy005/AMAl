@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Access Vault — ApexVault Capital{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:480px;">
+    <div class="panel">
+      <div class="pill-toggle" style="width:100%;margin-bottom:18px;display:grid;grid-template-columns:1fr 1fr;">
+        <a href="/auth?mode=signin" class="btn btn-sm {{ 'btn-primary' if mode != 'register' else 'btn-outline' }}" style="text-align:center;">Log In</a>
+        <a href="/auth?mode=register" class="btn btn-sm {{ 'btn-primary' if mode == 'register' else 'btn-outline' }}" style="text-align:center;">Sign Up</a>
+      </div>
+
+      {% if error %}
+      <div class="alert alert-err">{{ error }}</div>
+      {% endif %}
+
+      {% if mode == 'register' %}
+      <form method="post" action="/auth/register">
+        <div class="form-group">
+          <label class="label">Full Legal / Entity Name</label>
+          <input class="input" type="text" name="full_name" required placeholder="Bello Emmanuel" />
+        </div>
+        <div class="form-group">
+          <label class="label">Email / Institutional Address</label>
+          <input class="input" type="email" name="email" required placeholder="you@domain.com" />
+        </div>
+        <div class="form-group">
+          <label class="label">Password (min 6 chars)</label>
+          <input class="input" type="password" name="password" required minlength="6" />
+        </div>
+        <div class="form-group">
+          <label class="label">Inviter / Referral Code (optional)</label>
+          <input class="input" type="text" name="inviter_code" placeholder="APEX-XXXX" />
+        </div>
+        <button type="submit" class="btn btn-gold" style="width:100%;">Create Custody Account</button>
+      </form>
+      {% else %}
+      <form method="post" action="/auth/signin">
+        <div class="form-group">
+          <label class="label">Email Address</label>
+          <input class="input" type="email" name="email" required placeholder="demo@apexvault.local" />
+        </div>
+        <div class="form-group">
+          <label class="label">Password</label>
+          <input class="input" type="password" name="password" required placeholder="Demo1234!" />
+        </div>
+        <button type="submit" class="btn btn-gold" style="width:100%;">Sign In to Vault</button>
+      </form>
+      <div class="alert" style="margin-top:16px;">
+        <strong>Demo Credentials:</strong><br/>
+        User: <span class="mono">demo@apexvault.local</span> / <span class="mono">Demo1234!</span><br/>
+        
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

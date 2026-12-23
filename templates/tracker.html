@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Portfolio Tracker — ApexVault Capital{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>Portfolio &amp; Watch-Only Wallet Tracker</h2>
+      <p>Track institutional and personal addresses across Ethereum, Bitcoin, Base, and Tron.</p>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <h3 style="margin-bottom:12px;">Tracked Wallets</h3>
+        {% for w in wallets %}
+        <div class="card" style="padding:12px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>{{ w.label }}</strong>
+            <span class="badge">{{ w.network }}</span>
+          </div>
+          <div class="mono muted" style="font-size:0.8rem;margin-top:6px;word-break:break-all;">{{ w.address }}</div>
+        </div>
+        {% else %}
+        <p class="muted">No wallets tracked yet.</p>
+        {% endfor %}
+      </div>
+      <div class="panel">
+        <h3 style="margin-bottom:12px;">Add Watch-Only Wallet</h3>
+        {% if user %}
+        <form method="post" action="/tracker/add">
+          <div class="form-group">
+            <label class="label">Label</label>
+            <input class="input" type="text" name="label" required placeholder="My Cold Vault" />
+          </div>
+          <div class="form-group">
+            <label class="label">Network</label>
+            <select class="select" name="network">
+              <option value="ETHEREUM">Ethereum</option>
+              <option value="BITCOIN">Bitcoin</option>
+              <option value="TRON">Tron (TRC20)</option>
+              <option value="BASE">Base</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="label">Public Address</label>
+            <input class="input" type="text" name="address" required placeholder="0x... or bc1..." />
+          </div>
+          <button type="submit" class="btn btn-gold" style="width:100%;">Add Wallet</button>
+        </form>
+        {% else %}
+        <p class="muted" style="margin-bottom:12px;">Sign in to save your own watch-only wallets.</p>
+        <a href="/auth?mode=signin" class="btn btn-primary">Sign In</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Security & AI Firewall — ApexVault Capital{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>Security Architecture &amp; AI Crawler Firewall</h2>
+      <p>Built-in backend protections running inside FastAPI.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card"><h3>🔐 PBKDF2-SHA256</h3><p class="muted">120,000-iteration salted password hashing with constant-time verification via <code>hmac.compare_digest</code>.</p></div>
+      <div class="card"><h3>🍪 HttpOnly Sessions</h3><p class="muted">Server-side SQLite session tokens stored in <code>HttpOnly; SameSite=Lax</code> cookies — zero exposed client API keys.</p></div>
+      <div class="card"><h3>🤖 AI Bot Firewall</h3><p class="muted">Detects automated scrapers via <code>/api/firewall/status</code> and serves sanitized summary views at <code>/bot-summary</code>.</p></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

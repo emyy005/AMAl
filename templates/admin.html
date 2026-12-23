@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% block title %}Admin Control Plane — ApexVault Capital{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    {% if denied %}
+    <div class="card" style="max-width:480px;margin:0 auto;text-align:center;">
+      <h2>Access Restricted</h2>
+      <p class="muted" style="margin:10px 0;">Administrator privileges are required to view this page.</p>
+      <a href="/dashboard" class="btn btn-primary">Back to Dashboard</a>
+    </div>
+    {% else %}
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+      <div>
+        <h1 style="margin:0;">👑 Admin Control Plane</h1>
+        <p class="muted" style="margin:4px 0 0;">Complete operational, treasury, user, KYC, strategy, testimonial, and audit management.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="/admin/export/users" class="btn btn-sm">Export Users CSV</a>
+        <a href="/admin/export/deposits" class="btn btn-sm">Export Deposits CSV</a>
+        <a href="/admin/export/withdrawals" class="btn btn-sm">Export Withdrawals CSV</a>
+        <a href="/admin/export/invoices" class="btn btn-sm">Export Invoices CSV</a>
+        <a href="/admin/export/logs" class="btn btn-sm">Export Logs CSV</a>
+      </div>
+    </div>
+
+    {% if msg %}<div class="alert alert-ok">{{ msg }}</div>{% endif %}
+
+    <!-- KPI Strip -->
+    <div class="grid grid-4" style="margin-bottom:22px;">
+      <div class="card"><div class="kpi-label">Total Platform AUM</div><div class="kpi-value">${{ "{:,.2f}".format(kpis.aum) }}</div></div>
+      <div class="card"><div class="kpi-label">Total Accounts</div><div class="kpi-value kpi-cyan">{{ kpis.users }}</div></div>
+      <div class="card"><div class="kpi-label">Pending Deposits</div><div class="kpi-value kpi-gold">{{ kpis.pending_deps }}</div></div>
+      <div class="card"><div class="kpi-label">Pending Withdrawals</div><div class="kpi-value kpi-gold">{{ kpis.pending_wds }}</div></div>
+    </div>
+
+    <!-- Broadcast & Custody Wallets -->
+    <div class="grid grid-2" style="margin-bottom:22px;">
+      <div class="card">
+        <h3 style="margin-top:0;">📢 Global Announcement Banner</h3>
+        <form method="post" action="/admin/announcement" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input class="input" type="text" name="message" required placeholder="Broadcast message across all pages..." style="flex:1;" />
+          <button type="submit" class="btn btn-primary btn-sm">Publish</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">🏦 Update Custody Wallet</h3>
+        <form method="post" action="/admin/wallet/update" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select name="asset" style="width:110px;">
+            {% for w in wallets %}<option value="{{ w.asset }}">{{ w.asset }}</option>{% endfor %}
+          </select>
+          <input class="input" type="text" name="address" required placeholder="New wallet address" style="flex:1;" />
+          <button type="submit" class="btn btn-gold btn-sm">Update</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Deposits -->
+    <div class="card" style="margin-bottom:22px;">
+      <h3 style="margin-top:0;">💳 Deposits Queue ({{ deposits|length }})</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>User</th><th>Asset</th><th>Amount</th><th>TXID</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for d in deposits %}
+            <tr>
+              <td class="mono">#{{ d.id }}</td>
+              <td>{{ d.email }}</td>
+              <td>{{ d.asset }}</td>
+              <td>${{ "{:,.2f}".format(d.amount_usd) }}</td>
+              <td class="mono">{{ d.txid[:12] }}...</td>
+              <td><span class="badge {{ '' if d.status == 'approved' else ('badge-danger' if d.status == 'rejected' else 'badge-pending') }}">{{ d.status }}</span></td>
+              <td>
+                {% if d.status == 'pending' %}
+                <div style="display:flex;gap:6px;">
+                  <form method="post" action="/admin/deposit/{{ d.id }}/approve"><button class="btn btn-gold btn-sm" type="submit">Approve &amp; Invoice</button></form>
+                  <form method="post" action="/admin/deposit/{{ d.id }}/reject"><button class="btn btn-danger btn-sm" type="submit">Reject</button></form>
+                </div>
+                {% else %}<span class="muted">Closed</span>{% endif %}
+              </td>
+            </tr>
+            {% else %}<tr><td colspan="7" class="muted">No deposits recorded.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Withdrawals -->
+    <div class="card" style="margin-bottom:22px;">
+      <h3 style="margin-top:0;">💸 Withdrawals Queue ({{ withdrawals|length }})</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>User</th><th>Asset</th><th>Amount</th><th>Destination</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for w in withdrawals %}
+            <tr>
+              <td class="mono">#{{ w.id }}</td>
+              <td>{{ w.email }}</td>
+              <td>{{ w.asset }}</td>
+              <td>${{ "{:,.2f}".format(w.amount_usd) }}</td>
+              <td class="mono">{{ w.destination_address[:14] }}...</td>
+              <td><span class="badge {{ '' if w.status == 'approved' else ('badge-danger' if w.status == 'rejected' else 'badge-pending') }}">{{ w.status }}</span></td>
+              <td>
+                {% if w.status == 'pending' %}
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <form method="post" action="/admin/withdrawal/{{ w.id }}/approve" style="display:flex;gap:6px;">
+                    <input class="input" type="text" name="outbound_txid" placeholder="TXID" style="padding:5px 8px;width:110px;" required />
+                    <button class="btn btn-primary btn-sm" type="submit">Approve</button>
+                  </form>
+                  <form method="post" action="/admin/withdrawal/{{ w.id }}/reject"><button class="btn btn-danger btn-sm" type="submit">Reject</button></form>
+                </div>
+                {% else %}<span class="muted">Closed</span>{% endif %}
+              </td>
+            </tr>
+            {% else %}<tr><td colspan="7" class="muted">No withdrawal requests.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Users, KYC & Balance Adjustment -->
+    <div class="card" style="margin-bottom:22px;">
+      <h3 style="margin-top:0;">👥 Users, KYC &amp; Balance Control ({{ users|length }})</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Email</th><th>Role</th><th>Balance</th><th>KYC</th><th>Adjust Balance (+/- USD)</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for u in users %}
+            <tr>
+              <td>{{ u.email }}</td>
+              <td><span class="badge">{{ u.role }}</span></td>
+              <td class="mono">${{ "{:,.2f}".format(u.balance_usd) }}</td>
+              <td>
+                <form method="post" action="/admin/user/{{ u.id }}/kyc" style="display:flex;gap:4px;">
+                  <select name="kyc_status" style="padding:4px 6px;width:105px;">
+                    <option value="pending" {{ 'selected' if u.kyc_status == 'pending' else '' }}>pending</option>
+                    <option value="verified" {{ 'selected' if u.kyc_status == 'verified' else '' }}>verified</option>
+                    <option value="rejected" {{ 'selected' if u.kyc_status == 'rejected' else '' }}>rejected</option>
+                  </select>
+                  <button class="btn btn-sm" type="submit">Set</button>
+                </form>
+              </td>
+              <td>
+                <form method="post" action="/admin/user/{{ u.id }}/balance" style="display:flex;gap:4px;">
+                  <input class="input" type="number" step="0.01" name="delta_usd" placeholder="+100 / -50" style="padding:4px 8px;width:105px;" required />
+                  <button class="btn btn-gold btn-sm" type="submit">Apply</button>
+                </form>
+              </td>
+              <td>
+                {% if u.id != user.id %}
+                <form method="post" action="/admin/user/{{ u.id }}/toggle">
+                  <button class="btn btn-sm {{ 'btn-danger' if u.is_active else 'btn-primary' }}" type="submit">{{ 'Suspend' if u.is_active else 'Activate' }}</button>
+                </form>
+                {% else %}<span class="muted">You</span>{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Add Strategy & Add Testimonial -->
+    <div class="grid grid-2" style="margin-bottom:22px;">
+      <div class="card">
+        <h3 style="margin-top:0;">📈 Add Yield Strategy</h3>
+        <form method="post" action="/admin/strategy/add">
+          <div class="field"><label>Name</label><input class="input" type="text" name="name" required placeholder="Quantum Arbitrage Vault" /></div>
+          <div class="grid grid-2">
+            <div class="field"><label>Asset</label><input class="input" type="text" name="asset" required placeholder="SOL / USDC" /></div>
+            <div class="field"><label>APY Range</label><input class="input" type="text" name="apy_range" required placeholder="8.0% – 11.5%" /></div>
+          </div>
+          <div class="grid grid-3">
+            <div class="field"><label>APY %</label><input class="input" type="number" step="0.1" name="apy_numeric" required value="9.5" /></div>
+            <div class="field"><label>Lockup (d)</label><input class="input" type="number" name="lockup_days" required value="60" /></div>
+            <div class="field"><label>Min ($)</label><input class="input" type="number" name="min_allocation" required value="2500" /></div>
+          </div>
+          <div class="field"><label>Risk Tier</label><select name="risk_tier"><option>Low</option><option>Moderate</option><option>Elevated</option></select></div>
+          <div class="field"><label>Description</label><input class="input" type="text" name="description" required placeholder="Strategy summary..." /></div>
+          <button type="submit" class="btn btn-primary btn-sm">Publish Strategy</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">⭐ Manage Testimonials ({{ testimonials|length }})</h3>
+        <form method="post" action="/admin/testimonial/add" style="margin-bottom:14px;">
+          <div class="grid grid-2">
+            <div class="field"><label>Name</label><input class="input" type="text" name="name" required placeholder="Elena M." /></div>
+            <div class="field"><label>Location</label><input class="input" type="text" name="location" required placeholder="Vancouver, BC" /></div>
+          </div>
+          <div class="grid grid-2">
+            <div class="field"><label>Asset</label><input class="input" type="text" name="asset" required value="USDT" /></div>
+            <div class="field"><label>Payout (USD)</label><input class="input" type="number" step="0.01" name="payout_usd" required value="14200" /></div>
+          </div>
+          <div class="field"><label>Quote</label><input class="input" type="text" name="quote" required placeholder="Fast settlement and transparent yield." /></div>
+          <button type="submit" class="btn btn-gold btn-sm">Add Testimonial</button>
+        </form>
+        {% for t in testimonials %}
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid var(--border);font-size:0.84rem;">
+          <span><strong>{{ t.name }}</strong> ({{ t.location }}) — ${{ "{:,.0f}".format(t.payout_usd) }}</span>
+          <form method="post" action="/admin/testimonial/{{ t.id }}/delete"><button class="btn btn-danger btn-sm" type="submit">Del</button></form>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Issued Invoices -->
+    <div class="card" style="margin-bottom:22px;">
+      <h3 style="margin-top:0;">🧾 All Issued Invoices ({{ invoices|length }})</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Invoice #</th><th>Client</th><th>Asset</th><th>Amount</th><th>TXID</th><th>Issued</th></tr></thead>
+          <tbody>
+            {% for inv in invoices %}
+            <tr>
+              <td class="mono">{{ inv.invoice_number }}</td>
+              <td>{{ inv.client_email }}</td>
+              <td>{{ inv.asset }}</td>
+              <td>${{ "{:,.2f}".format(inv.amount_usd) }}</td>
+              <td class="mono">{{ inv.txid[:14] }}...</td>
+              <td class="muted">{{ inv.issued_at }}</td>
+            </tr>
+            {% else %}<tr><td colspan="6" class="muted">No invoices yet.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Audit Logs -->
+    <div class="card">
+      <h3 style="margin-top:0;">🛡️ Security &amp; Activity Audit Logs (Latest 100)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Time</th><th>Event</th><th>Path</th><th>Metadata</th></tr></thead>
+          <tbody>
+            {% for l in logs %}
+            <tr>
+              <td class="muted">{{ l.created_at }}</td>
+              <td class="mono">{{ l.event_type }}</td>
+              <td>{{ l.path }}</td>
+              <td class="mono muted">{{ l.metadata }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

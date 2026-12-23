@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}Client Dashboard — ApexVault Capital{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+      <div>
+        <h1 style="font-size:1.8rem;">Welcome, {{ user.full_name or user.email }}</h1>
+        <p class="muted">{{ user.email }} • Role: <span class="badge">{{ user.role }}</span></p>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <a href="/settings" class="btn btn-outline btn-sm">Settings</a>
+        {% if user.role == 'admin' %}
+        <a href="/admin" class="btn btn-gold btn-sm">Admin Portal</a>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if welcome %}
+    <div class="alert alert-ok">🎉 Account created! Use the <strong>Pay / Deposit</strong> section below to fund your vault and start tracking your money grow.</div>
+    {% endif %}
+    {% if msg %}
+    <div class="alert alert-ok">{{ msg }}</div>
+    {% endif %}
+
+    <!-- KPI Growth Cards -->
+    <div class="kpi-grid" style="margin-bottom:24px;">
+      <div class="kpi-card">
+        <div class="kpi-label">Active Vault Balance</div>
+        <div class="kpi-val">${{ "{:,.2f}".format(user.balance_usd) }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Est. Daily Growth</div>
+        <div class="kpi-val" style="color:var(--emerald);">+${{ "{:,.2f}".format(growth.daily_est) }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Est. Monthly Yield (6.8%)</div>
+        <div class="kpi-val" style="color:var(--emerald);">+${{ "{:,.2f}".format(growth.monthly_est) }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Projected 12M Balance</div>
+        <div class="kpi-val" style="color:var(--gold);">${{ "{:,.2f}".format(user.balance_usd + growth.yearly_est) }}</div>
+      </div>
+    </div>
+
+    <!-- Money Growth Visualizer -->
+    <div class="panel" style="margin-bottom:24px;">
+      <h3 style="margin-bottom:10px;">📈 Money Growth Trajectory (12-Period Projection)</h3>
+      <div style="display:flex;align-items:flex-end;gap:8px;height:120px;padding-top:10px;">
+        {% set max_val = (growth.series_30d | max) if (growth.series_30d | max) > 0 else 100 %}
+        {% for pt in growth.series_30d %}
+        {% set pct = (pt / max_val * 100) if max_val > 0 else 10 %}
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;">
+          <div style="width:100%;height:{{ pct|round(1) }}%;min-height:8px;background:linear-gradient(180deg,var(--emerald),var(--cyan));border-radius:6px 6px 0 0;" title="${{ '{:,.2f}'.format(pt) }}"></div>
+          <span class="muted" style="font-size:0.68rem;margin-top:4px;">P{{ loop.index }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Deposit (Payment) & Withdraw Forms -->
+    <div class="grid-2" style="margin-bottom:24px;">
+      <div class="panel">
+        <h3 style="margin-bottom:12px;">💳 Pay / Submit Deposit</h3>
+        <p class="muted" style="font-size:0.86rem;margin-bottom:12px;">Send funds to one of the official custody wallets below, then submit your TXID for verification.</p>
+        <div style="margin-bottom:14px;">
+          {% for w in wallets %}
+          <div class="card" style="padding:10px 12px;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>{{ w.asset }} <span class="muted" style="font-weight:400;font-size:0.8rem;">({{ w.network }})</span></strong>
+              <button class="btn btn-outline btn-sm" type="button" onclick="navigator.clipboard.writeText('{{ w.address }}');showToast('Copied {{ w.asset }} address');">Copy</button>
+            </div>
+            <div class="mono muted" style="font-size:0.78rem;margin-top:4px;word-break:break-all;">{{ w.address }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        <form method="post" action="/dashboard/deposit">
+          <div class="form-group">
+            <label class="label">Asset</label>
+            <select class="select" name="asset">
+              {% for w in wallets %}<option value="{{ w.asset }}">{{ w.asset }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="label">Amount (USD Equivalent)</label>
+            <input class="input" type="number" step="0.01" min="1" name="amount_usd" required placeholder="1000.00" />
+          </div>
+          <div class="form-group">
+            <label class="label">Allocation Strategy</label>
+            <select class="select" name="strategy_id">
+              {% for s in strategies %}<option value="{{ s.id }}">{{ s.name }} ({{ s.apy_range }})</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="label">Transaction Hash / TXID</label>
+            <input class="input" type="text" name="txid" required placeholder="0x... or T..." />
+          </div>
+          <button type="submit" class="btn btn-gold" style="width:100%;">Submit Payment Proof</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-bottom:12px;">💸 Request Withdrawal</h3>
+        <p class="muted" style="font-size:0.86rem;margin-bottom:12px;">Available balance: <strong>${{ "{:,.2f}".format(user.balance_usd) }}</strong></p>
+        <form method="post" action="/dashboard/withdraw">
+          <div class="form-group">
+            <label class="label">Asset</label>
+            <select class="select" name="asset">
+              {% for w in wallets %}<option value="{{ w.asset }}">{{ w.asset }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="label">Amount (USD)</label>
+            <input class="input" type="number" step="0.01" min="1" name="amount_usd" required placeholder="500.00" />
+          </div>
+          <div class="form-group">
+            <label class="label">Destination Wallet Address</label>
+            <input class="input" type="text" name="destination_address" required placeholder="Your wallet address" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Request Withdrawal</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Deposits, Withdrawals & Invoices Tables -->
+    <div class="panel" style="margin-bottom:24px;">
+      <h3 style="margin-bottom:12px;">🧾 Verified Invoices &amp; Deposit History</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Asset</th><th>Amount</th><th>TXID</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>
+            {% for d in deposits %}
+            <tr>
+              <td class="mono">#{{ d.id }}</td>
+              <td>{{ d.asset }}</td>
+              <td>${{ "{:,.2f}".format(d.amount_usd) }}</td>
+              <td class="mono">{{ d.txid[:14] }}...</td>
+              <td><span class="badge {{ '' if d.status == 'approved' else 'badge-pending' }}">{{ d.status }}</span></td>
+              <td class="muted">{{ d.created_at }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="muted">No deposits yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:12px;">📄 Issued Invoices</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Invoice #</th><th>Asset</th><th>Amount</th><th>Status</th><th>Issued</th></tr></thead>
+          <tbody>
+            {% for inv in invoices %}
+            <tr>
+              <td class="mono">{{ inv.invoice_number }}</td>
+              <td>{{ inv.asset }}</td>
+              <td>${{ "{:,.2f}".format(inv.amount_usd) }}</td>
+              <td><span class="badge">{{ inv.status }}</span></td>
+              <td class="muted">{{ inv.issued_at }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="muted">No invoices issued yet. Invoices auto-generate when deposits are approved.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

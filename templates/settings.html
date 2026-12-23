@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Settings — ApexVault Capital{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:680px;">
+    <h1 style="margin-bottom:16px;">Account Settings</h1>
+    {% if msg %}<div class="alert alert-ok">{{ msg }}</div>{% endif %}
+    <div class="panel" style="margin-bottom:20px;">
+      <h3 style="margin-bottom:12px;">Profile Preferences</h3>
+      <form method="post" action="/settings/profile">
+        <div class="form-group">
+          <label class="label">Full Name</label>
+          <input class="input" type="text" name="full_name" value="{{ user.full_name }}" required />
+        </div>
+        <div class="form-group">
+          <label class="label">Inviter / Referral Code</label>
+          <input class="input" type="text" name="inviter_code" value="{{ user.inviter_code }}" />
+        </div>
+        <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+          <input type="checkbox" name="notifications" id="notif" {{ 'checked' if user.notifications else '' }} />
+          <label for="notif">Enable deposit &amp; withdrawal notifications</label>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Profile</button>
+      </form>
+    </div>
+    <div class="panel">
+      <h3 style="margin-bottom:12px;">Change Password</h3>
+      <form method="post" action="/settings/password">
+        <div class="form-group">
+          <label class="label">New Password (min 8 chars)</label>
+          <input class="input" type="password" name="new_password" required minlength="8" />
+        </div>
+        <button type="submit" class="btn btn-gold">Update Password</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

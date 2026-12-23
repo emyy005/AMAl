@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Strategies — ApexVault Capital{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>Institutional Yield &amp; Custody Strategies</h2>
+      <p>Choose a strategy when submitting a deposit on your Dashboard.</p>
+    </div>
+    <div class="grid-3">
+      {% for s in strategies %}
+      <div class="card">
+        <span class="badge">{{ s.asset }} • {{ s.risk_tier }} Risk</span>
+        <h3 style="margin-top:10px;">{{ s.name }}</h3>
+        <div class="stat-value" style="margin:8px 0;">{{ s.apy_range }}</div>
+        <p class="muted" style="font-size:0.9rem;">{{ s.description }}</p>
+        <p class="muted" style="font-size:0.82rem;margin-top:10px;">Lockup: {{ s.lockup_days }} days • Minimum: ${{ "{:,.0f}".format(s.min_allocation) }}</p>
+        <a href="/dashboard" class="btn btn-gold btn-sm" style="margin-top:12px;">Allocate Now</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

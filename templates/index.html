@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}ApexVault Capital — Institutional Custody & Growth{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">● Python FastAPI + SQLite • Self-Hosted Vault</span>
+      <h1>Institutional Custody, Payments &amp; Automated Growth</h1>
+      <p>Zero broken Supabase keys. One unified Python full-stack site where clients sign in, send deposits, watch their money grow in real time, download verified invoices, and withdraw on demand.</p>
+      <div class="hero-ctas">
+        <a href="/auth?mode=register" class="btn btn-gold">Create Custody Account</a>
+        <a href="/dashboard" class="btn btn-outline">Open Dashboard</a>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="stat-label">Vault Telemetry</div>
+      <div class="hero-stats" style="margin-top:12px;">
+        <div class="stat-card"><div class="stat-value">4</div><div class="stat-label">Custody Assets</div></div>
+        <div class="stat-card"><div class="stat-value">{{ strategies|length }}</div><div class="stat-label">Yield Strategies</div></div>
+        <div class="stat-card"><div class="stat-value">Active</div><div class="stat-label">AI Firewall</div></div>
+        <div class="stat-card"><div class="stat-value">SQLite</div><div class="stat-label">Zero-Config DB</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>Public Settlement Ledger</h2>
+      <p>Verified deposit settlements published directly from the Treasury Desk.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Asset</th><th>Amount (USD)</th><th>Masked TXID</th><th>Settled At</th></tr></thead>
+        <tbody>
+          {% for row in ledger %}
+          <tr>
+            <td><span class="badge">{{ row.asset }}</span></td>
+            <td>${{ "{:,.2f}".format(row.amount_usd) }}</td>
+            <td class="mono">{{ row.masked_txid }}</td>
+            <td class="muted">{{ row.settled_at }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>Yield &amp; Custody Strategies</h2>
+      <p>Structured allocations powering client balance growth.</p>
+    </div>
+    <div class="grid-3">
+      {% for s in strategies %}
+      <div class="card">
+        <span class="badge">{{ s.asset }} • {{ s.risk_tier }} Risk</span>
+        <h3 style="margin-top:10px;">{{ s.name }}</h3>
+        <div class="stat-value" style="margin:8px 0;">{{ s.apy_range }}</div>
+        <p class="muted" style="font-size:0.9rem;">{{ s.description }}</p>
+        <p class="muted" style="font-size:0.82rem;margin-top:10px;">Lockup: {{ s.lockup_days }} days • Min: ${{ "{:,.0f}".format(s.min_allocation) }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

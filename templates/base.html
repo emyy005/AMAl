@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}ApexVault Capital{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-dot"></span>
+        <span>APEXVAULT <small style="color:var(--muted);font-weight:500;">CAPITAL</small></span>
+      </a>
+      <nav class="nav-links">
+        <a href="/" class="{{ 'active' if active == 'home' else '' }}">Home</a>
+        <a href="/strategies" class="{{ 'active' if active == 'strategies' else '' }}">Strategies</a>
+        <a href="/tracker" class="{{ 'active' if active == 'tracker' else '' }}">Portfolio</a>
+        <a href="/security" class="{{ 'active' if active == 'security' else '' }}">Security</a>
+        {% if user %}
+          <a href="/dashboard" class="{{ 'active' if active == 'dashboard' else '' }}">Dashboard</a>
+          {% if user.role == 'admin' %}
+            <a href="/admin" class="{{ 'active' if active == 'admin' else '' }}" style="color:var(--gold);font-weight:700;">Admin Desk</a>
+          {% endif %}
+          <a href="/auth/logout" class="btn btn-sm">Sign Out</a>
+        {% else %}
+          <a href="/auth?mode=signin" class="btn btn-sm">Sign In</a>
+          <a href="/auth?mode=register" class="btn btn-gold btn-sm">Create Vault</a>
+        {% endif %}
+      </nav>
+      <button id="menu-btn" class="menu-btn" aria-label="Open menu">☰</button>
+    </div>
+  </header>
+
+  {% if announcement %}
+  <div style="background:rgba(16,185,129,0.12);border-bottom:1px solid var(--border);padding:8px 0;font-size:0.84rem;text-align:center;">
+    <div class="container">📢 {{ announcement }}</div>
+  </div>
+  {% endif %}
+
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="apex-drawer" class="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <strong class="brand"><span class="brand-dot"></span> APEXVAULT</strong>
+      <button id="drawer-close" class="btn btn-sm">✕</button>
+    </div>
+    <input id="drawer-search" class="input drawer-search" type="search" placeholder="Search pages..." />
+    <a href="/" class="drawer-item" data-nav-item><span>🏠 Home</span></a>
+    <a href="/strategies" class="drawer-item" data-nav-item><span>📈 Yield &amp; Strategies</span></a>
+    <a href="/tracker" class="drawer-item" data-nav-item><span>🛰️ Portfolio Tracker</span></a>
+    <a href="/security" class="drawer-item" data-nav-item><span>🛡️ Security &amp; Firewall</span></a>
+    {% if user %}
+      <a href="/dashboard" class="drawer-item" data-nav-item><span>💼 Client Dashboard</span></a>
+      <a href="/settings" class="drawer-item" data-nav-item><span>⚙️ Settings</span></a>
+      {% if user.role == 'admin' %}
+        <a href="/admin" class="drawer-item" data-nav-item style="color:var(--gold);"><span>👑 Admin Control Plane</span></a>
+      {% endif %}
+      <div style="margin-top:14px;">
+        <a href="/auth/logout" class="btn btn-block">Sign Out</a>
+      </div>
+    {% else %}
+      <div class="drawer-auth" style="margin-top:14px;">
+        <a href="/auth?mode=signin" class="btn">Sign In</a>
+        <a href="/auth?mode=register" class="btn btn-gold">Register</a>
+      </div>
+    {% endif %}
+    <div class="drawer-row-between">
+      <span>Theme</span>
+      <div class="theme-pill">
+        <button data-theme-btn="dark" onclick="setApexTheme('dark')">Dark</button>
+        <button data-theme-btn="light" onclick="setApexTheme('light')">Light</button>
+      </div>
+    </div>
+    <div class="drawer-row-between">
+      <span>Currency</span>
+      <select class="input" style="width:96px;padding:6px 8px;" data-currency-select onchange="setApexCurrency(this.value)">
+        <option value="USD">USD</option>
+        <option value="CAD">CAD</option>
+        <option value="EUR">EUR</option>
+        <option value="GBP">GBP</option>
+      </select>
+    </div>
+  </aside>
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;">
+        <div>
+          <strong style="color:var(--text);">APEXVAULT CAPITAL</strong><br />
+          Anchorage, Alaska, USA • Toronto, Canada • 2026
+        </div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;">
+          <a href="/strategies">Strategies</a>
+          <a href="/tracker">Portfolio</a>
+          <a href="/security">Security</a>
+          <a href="/auth?mode=signin">Sign In</a>
+        </div>
+      </div>
+      <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;">
+        © 2026 ApexVault Capital. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <button id="support-fab" class="support-fab" aria-label="Support">?</button>
+  <div id="support-modal" class="support-modal">
+    <h4 style="margin:0 0 6px;">24/7 Treasury Concierge</h4>
+    <p class="muted" style="font-size:0.84rem;margin:0 0 10px;">Anchorage • Toronto Desk</p>
+    <a href="/dashboard" class="drawer-item">💳 Deposits &amp; Invoices</a>
+    <a href="/tracker" class="drawer-item">🛰️ Track Wallets</a>
+    <a href="/security" class="drawer-item">🛡️ Security Status</a>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
